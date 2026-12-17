@@ -539,7 +539,7 @@ const FOOD_CATALOG = {
 
 class DietManager {
   constructor() {
-    this.currentSubTab = 'scanner'; // 'scanner' | 'plate' | 'recipes' | 'log'
+    this.currentSubTab = 'plan'; // 'plan' | 'scanner' | 'plate' | 'recipes'
     this.selectedRecipeCategory = 'all';
     this.currentSearchQuery = '';
     this.scannedImageBase64 = null;
@@ -578,6 +578,9 @@ class DietManager {
     this.renderTodayMealLog();
     this.renderRecipeList();
     this.renderFoodCatalog();
+    if (this.currentSubTab === 'plan' && window.mealPlanManager && typeof window.mealPlanManager.render === 'function') {
+      window.mealPlanManager.render();
+    }
   }
 
   // --- Resumen de Hoy y Barra de Progreso Metabólico ---
@@ -634,6 +637,9 @@ class DietManager {
     if (window.soundEngine) window.soundEngine.playTap();
     this.currentSubTab = subTabName;
     this.renderSubTabNavigation();
+    if (subTabName === 'plan' && window.mealPlanManager && typeof window.mealPlanManager.render === 'function') {
+      window.mealPlanManager.render();
+    }
   }
 
   // ==========================================
@@ -864,11 +870,14 @@ Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (
   "frankAdvice": "Un consejo breve de 1 frase estilo Frank Suárez sobre el balance metabólico de este plato."
 }`;
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent';
 
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
       body: JSON.stringify({
         contents: [{
           parts: [
@@ -946,7 +955,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (
       (this.activeDetectedItems.itemsA || []).forEach(item => {
         const chip = document.createElement('span');
         chip.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1';
-        chip.innerHTML = `🟢 ${this.escapeHtml(item)}`;
+        chip.textContent = `🟢 ${String(item || '')}`;
         listA.appendChild(chip);
       });
     }
@@ -957,7 +966,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (
       (this.activeDetectedItems.itemsE || []).forEach(item => {
         const chip = document.createElement('span');
         chip.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1';
-        chip.innerHTML = `🟠 ${this.escapeHtml(item)}`;
+        chip.textContent = `🟠 ${String(item || '')}`;
         listE.appendChild(chip);
       });
     }
@@ -1026,6 +1035,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (
       return;
     }
 
+    const allowedTypes = ['desayuno', 'almuerzo', 'merienda', 'cena'];
     const typeIcons = {
       desayuno: '🌅',
       almuerzo: '☀️',
@@ -1033,37 +1043,96 @@ Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (
       cena: '🌙'
     };
 
-    container.innerHTML = meals.map(m => `
-      <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3 shadow-sm hover:border-sky-500/30 transition-all">
-        <div class="flex items-center gap-3 min-w-0">
-          ${m.photoUrl 
-            ? `<img src="${m.photoUrl}" alt="${this.escapeHtml(m.title)}" class="w-12 h-12 rounded-xl object-cover border border-slate-700 shadow flex-shrink-0">`
-            : `<span class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xl flex-shrink-0">${typeIcons[m.type] || '🍽️'}</span>`
-          }
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">
-                ${typeIcons[m.type] || ''} ${m.type}
-              </span>
-              <span class="text-[10px] text-slate-400 font-medium">${m.time || ''}</span>
-            </div>
-            <h4 class="text-xs font-bold text-white truncate mt-0.5">${this.escapeHtml(m.title)}</h4>
-            <div class="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
-              <span class="font-bold text-emerald-400">${m.calories} kcal</span>
-              <span>•</span>
-              <span class="text-sky-300">${m.typeAPercent}% Tipo A</span>
-              <span>•</span>
-              <span class="text-amber-300">${m.typeEPercent}% Tipo E</span>
-            </div>
-          </div>
-        </div>
-        <button type="button" onclick="window.dietManager.removeMeal('${m.id}')" class="p-2 text-slate-500 hover:text-rose-400 active:scale-95 transition-colors flex-shrink-0" title="Eliminar registro">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-          </svg>
-        </button>
-      </div>
-    `).join('');
+    container.textContent = '';
+
+    meals.forEach(m => {
+      const safeType = allowedTypes.includes(m.type) ? m.type : 'almuerzo';
+      const safePhoto = (typeof m.photoUrl === 'string' && m.photoUrl.startsWith('data:image/')) ? m.photoUrl : null;
+      const safeTime = String(m.time || '');
+      const safeTitle = String(m.title || 'Comida 3x1');
+      const safeCalories = Number(m.calories) || 0;
+      const safeTypeA = Number(m.typeAPercent) || 0;
+      const safeTypeE = Number(m.typeEPercent) || 0;
+      const safeId = String(m.id || '');
+
+      const card = document.createElement('div');
+      card.className = 'p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3 shadow-sm hover:border-sky-500/30 transition-all';
+
+      const leftWrap = document.createElement('div');
+      leftWrap.className = 'flex items-center gap-3 min-w-0';
+
+      if (safePhoto) {
+        const img = document.createElement('img');
+        img.src = safePhoto;
+        img.alt = safeTitle;
+        img.className = 'w-12 h-12 rounded-xl object-cover border border-slate-700 shadow flex-shrink-0';
+        leftWrap.appendChild(img);
+      } else {
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xl flex-shrink-0';
+        iconSpan.textContent = typeIcons[safeType] || '🍽️';
+        leftWrap.appendChild(iconSpan);
+      }
+
+      const infoDiv = document.createElement('div');
+      infoDiv.className = 'min-w-0';
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'flex items-center gap-1.5';
+
+      const typeBadge = document.createElement('span');
+      typeBadge.className = 'text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300';
+      typeBadge.textContent = `${typeIcons[safeType]} ${safeType}`;
+      metaRow.appendChild(typeBadge);
+
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'text-[10px] text-slate-400 font-medium';
+      timeSpan.textContent = safeTime;
+      metaRow.appendChild(timeSpan);
+
+      const titleEl = document.createElement('h4');
+      titleEl.className = 'text-xs font-bold text-white truncate mt-0.5';
+      titleEl.textContent = safeTitle;
+
+      const statsRow = document.createElement('div');
+      statsRow.className = 'flex items-center gap-2 text-[10px] text-slate-400 mt-0.5';
+
+      const calSpan = document.createElement('span');
+      calSpan.className = 'font-bold text-emerald-400';
+      calSpan.textContent = `${safeCalories} kcal`;
+
+      const dot1 = document.createElement('span');
+      dot1.textContent = '•';
+
+      const aSpan = document.createElement('span');
+      aSpan.className = 'text-sky-300';
+      aSpan.textContent = `${safeTypeA}% Tipo A`;
+
+      const dot2 = document.createElement('span');
+      dot2.textContent = '•';
+
+      const eSpan = document.createElement('span');
+      eSpan.className = 'text-amber-300';
+      eSpan.textContent = `${safeTypeE}% Tipo E`;
+
+      statsRow.append(calSpan, dot1, aSpan, dot2, eSpan);
+      infoDiv.append(metaRow, titleEl, statsRow);
+      leftWrap.appendChild(infoDiv);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.setAttribute('data-remove-meal-id', safeId);
+      delBtn.className = 'p-2 text-slate-500 hover:text-rose-400 active:scale-95 transition-colors flex-shrink-0';
+      delBtn.title = 'Eliminar registro';
+      delBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>';
+      delBtn.addEventListener('click', () => {
+        const mealIdToRemove = delBtn.getAttribute('data-remove-meal-id');
+        if (mealIdToRemove) this.removeMeal(mealIdToRemove);
+      });
+
+      card.append(leftWrap, delBtn);
+      container.appendChild(card);
+    });
   }
 
   removeMeal(mealId) {

@@ -25,6 +25,9 @@ class HabitFlowApp {
     if (window.dietManager && typeof window.dietManager.init === 'function') {
       window.dietManager.init();
     }
+    if (window.mealPlanManager && typeof window.mealPlanManager.init === 'function') {
+      window.mealPlanManager.init();
+    }
     if (window.tipsManager && typeof window.tipsManager.init === 'function') {
       window.tipsManager.init();
     }
@@ -107,6 +110,9 @@ class HabitFlowApp {
     } else if (tabId === 'diet') {
       if (window.dietManager && typeof window.dietManager.renderDietSection === 'function') {
         window.dietManager.renderDietSection();
+      }
+      if (window.mealPlanManager && typeof window.mealPlanManager.render === 'function') {
+        window.mealPlanManager.render();
       }
     } else if (tabId === 'water') {
       this.renderWaterSection();
@@ -1048,10 +1054,11 @@ class HabitFlowApp {
     if (btnCheckApk) {
       btnCheckApk.addEventListener('click', () => {
         this.closeModals();
-        const updateModal = document.getElementById('apk-update-modal');
-        if (updateModal) {
-          updateModal.classList.remove('hidden');
-          updateModal.classList.add('flex');
+        if (window.reminderManager) {
+          window.reminderManager.showToast('🔍 Buscando actualizaciones de HabitFlow...');
+        }
+        if (window.updateManager && typeof window.updateManager.checkUpdate === 'function') {
+          window.updateManager.checkUpdate({ silent: false });
         }
       });
     }
@@ -1063,7 +1070,8 @@ class HabitFlowApp {
   // Helper para renderizar Avatar con foto o inicial elegante
   renderAvatarElement(containerEl, user, defaultChar = '👤') {
     if (!containerEl) return;
-    const avatar = user && user.avatar ? user.avatar : null;
+    const rawAvatar = user && typeof user.avatar === 'string' ? user.avatar : null;
+    const avatar = rawAvatar && rawAvatar.startsWith('data:image/') ? rawAvatar : null;
     const name = user && (user.name || user.username) ? (user.name || user.username) : '';
     const initial = name ? name[0].toUpperCase() : defaultChar;
 

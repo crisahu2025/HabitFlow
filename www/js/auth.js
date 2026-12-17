@@ -42,7 +42,16 @@ class AuthManager {
     try {
       const session = localStorage.getItem(this.CURRENT_USER_KEY);
       if (session) {
-        this.currentUser = JSON.parse(session);
+        const parsed = JSON.parse(session);
+        if (parsed && typeof parsed === 'object') {
+          const { passwordHash, ...safeUser } = parsed;
+          this.currentUser = safeUser;
+          if (passwordHash !== undefined) {
+            localStorage.setItem(this.CURRENT_USER_KEY, JSON.stringify(safeUser));
+          }
+        } else {
+          this.currentUser = null;
+        }
       } else {
         this.currentUser = null;
       }
@@ -52,8 +61,13 @@ class AuthManager {
   }
 
   saveSession(user) {
-    this.currentUser = user;
-    localStorage.setItem(this.CURRENT_USER_KEY, JSON.stringify(user));
+    if (!user || typeof user !== 'object') {
+      this.clearSession();
+      return;
+    }
+    const { passwordHash, ...safeUser } = user;
+    this.currentUser = safeUser;
+    localStorage.setItem(this.CURRENT_USER_KEY, JSON.stringify(safeUser));
   }
 
   clearSession() {
@@ -206,23 +220,26 @@ class AuthManager {
     const index = users.findIndex(u => u.id === this.currentUser.id);
     if (index === -1) throw new Error('Usuario no encontrado.');
 
-    if (name) this.currentUser.name = name.trim();
+    const existingUser = users[index];
+    const updatedUser = { ...existingUser };
+
+    if (name) updatedUser.name = name.trim();
     if (weightKg) {
       const weight = Number(weightKg);
-      this.currentUser.weightKg = weight;
-      this.currentUser.recommendedWaterMl = Math.round((weight / 7) * 250);
+      updatedUser.weightKg = weight;
+      updatedUser.recommendedWaterMl = Math.round((weight / 7) * 250);
     }
     if (dailyGoalMl) {
-      this.currentUser.recommendedWaterMl = Number(dailyGoalMl);
+      updatedUser.recommendedWaterMl = Number(dailyGoalMl);
     }
     if (avatar !== undefined) {
-      this.currentUser.avatar = avatar;
+      updatedUser.avatar = avatar;
     }
-    this.currentUser.updatedAt = new Date().toISOString();
+    updatedUser.updatedAt = new Date().toISOString();
 
-    users[index] = this.currentUser;
+    users[index] = updatedUser;
     this.saveUsers(users);
-    this.saveSession(this.currentUser);
+    this.saveSession(updatedUser);
 
     if (window.storageManager && this.currentUser.recommendedWaterMl) {
       window.storageManager.setDailyGoal(this.currentUser.recommendedWaterMl);

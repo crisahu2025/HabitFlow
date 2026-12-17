@@ -520,14 +520,1265 @@ html.light-theme .plate-3x1-circle {
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08) !important;
 }
 
+html.light-theme .diet-subtab-btn.active {
+  background-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+
 html.light-theme .diet-subtab-btn:not(.active) {
   background-color: #f1f5f9 !important;
   color: #475569 !important;
+}
+
+html.light-theme .diet-recipe-pill.active {
+  background-color: #0284c7 !important;
+  color: #ffffff !important;
 }
 
 html.light-theme .diet-recipe-pill:not(.active) {
   background-color: #f1f5f9 !important;
   color: #475569 !important;
 }
+
+/* ======================================================== */
+/* MI PLAN 3x1 (CRISTIAN & MI ESPOSA) — ESTILOS MODULARES   */
+/* ======================================================== */
+.mp-root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Selector de Perfil Superior */
+.mp-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mp-profile-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 13px;
+  border-radius: 18px;
+  background: rgba(15, 26, 54, 0.85);
+  border: 1.5px solid rgba(51, 65, 85, 0.75);
+  color: #cbd5e1;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mp-profile-btn:active {
+  transform: scale(0.97);
+}
+
+.mp-profile-btn.active-cristian {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.28) 0%, rgba(16, 185, 129, 0.18) 100%);
+  border-color: #38bdf8;
+  box-shadow: 0 6px 20px -6px rgba(56, 189, 248, 0.4);
+  color: #f8fafc;
+}
+
+.mp-profile-btn.active-esposa {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.24) 0%, rgba(16, 185, 129, 0.2) 100%);
+  border-color: #f472b6;
+  box-shadow: 0 6px 20px -6px rgba(244, 114, 182, 0.35);
+  color: #f8fafc;
+}
+
+.mp-profile-title {
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #f8fafc;
+}
+
+.mp-profile-sub {
+  font-size: 10px;
+  line-height: 1.35;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.mp-profile-btn.active-cristian .mp-profile-sub {
+  color: #bae6fd;
+}
+
+.mp-profile-btn.active-esposa .mp-profile-sub {
+  color: #fbcfe8;
+}
+
+/* Banners de Perfil */
+.mp-banner {
+  border-radius: 20px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1.5px solid rgba(56, 189, 248, 0.28);
+}
+
+.mp-banner-cristian {
+  background: linear-gradient(145deg, rgba(12, 42, 74, 0.85) 0%, rgba(15, 26, 54, 0.92) 60%, rgba(6, 78, 59, 0.45) 100%);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.mp-banner-esposa {
+  background: linear-gradient(145deg, rgba(80, 18, 52, 0.72) 0%, rgba(15, 26, 54, 0.92) 55%, rgba(6, 78, 59, 0.5) 100%);
+  border-color: rgba(244, 114, 182, 0.4);
+}
+
+.mp-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mp-banner-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.mp-banner-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.mp-banner-cristian .mp-banner-tag {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.mp-banner-esposa .mp-banner-tag {
+  background: rgba(244, 114, 182, 0.2);
+  color: #fbcfe8;
+  border: 1px solid rgba(244, 114, 182, 0.4);
+}
+
+.mp-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.mp-rule-chip {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 12px;
+  padding: 8px 9px;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #e2e8f0;
+}
+
+.mp-rule-chip strong {
+  color: #38bdf8;
+  display: block;
+  font-size: 11px;
+  margin-bottom: 1px;
+}
+
+.mp-banner-esposa .mp-rule-chip strong {
+  color: #f9a8d4;
+}
+
+.mp-safety-box {
+  background: rgba(6, 78, 59, 0.35);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #d1fae5;
+}
+
+.mp-safety-box strong {
+  color: #6ee7b7;
+}
+
+/* Barra de agua del Plan en vivo */
+.mp-water-meter {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 14px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mp-water-meter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e0f2fe;
+}
+
+.mp-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  overflow: hidden;
+}
+
+.mp-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7, #38bdf8, #34d399);
+  transition: width 0.35s ease;
+}
+
+/* Acordeón Detox 48hs */
+.mp-detox-accordion {
+  border-radius: 16px;
+  background: rgba(124, 45, 18, 0.22);
+  border: 1px solid rgba(251, 146, 60, 0.35);
+  overflow: hidden;
+}
+
+.mp-detox-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fed7aa;
+}
+
+.mp-detox-summary::-webkit-details-marker {
+  display: none;
+}
+
+.mp-detox-body {
+  padding: 0 13px 13px 13px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border-top: 1px solid rgba(251, 146, 60, 0.2);
+  padding-top: 10px;
+}
+
+/* Navegación Interna Rápida (4 Píldoras) */
+.mp-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.mp-nav-pill {
+  padding: 9px 10px;
+  border-radius: 14px;
+  background: rgba(15, 26, 54, 0.85);
+  border: 1px solid rgba(51, 65, 85, 0.85);
+  color: #94a3b8;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.mp-nav-pill:active {
+  transform: scale(0.97);
+}
+
+.mp-nav-pill.active {
+  background: linear-gradient(135deg, #0284c7, #0891b2);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 6px 16px -4px rgba(2, 132, 199, 0.45);
+}
+
+/* Tarjeta "Qué Toca Ahora" */
+.mp-now-banner {
+  border-radius: 18px;
+  padding: 13px 14px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(2, 132, 199, 0.2) 100%);
+  border: 1.5px solid rgba(52, 211, 153, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mp-now-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #10b981;
+  color: #022c22;
+}
+
+/* Tarjetas Horarias (Agenda Viva) */
+.mp-timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mp-timeline-card {
+  border-radius: 18px;
+  padding: 13px;
+  background: rgba(15, 26, 54, 0.85);
+  border: 1px solid rgba(51, 65, 85, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: all 0.2s ease;
+}
+
+.mp-timeline-card.is-now {
+  background: linear-gradient(145deg, rgba(6, 78, 59, 0.35), rgba(15, 26, 54, 0.95));
+  border: 1.5px solid #34d399;
+  box-shadow: 0 8px 22px -6px rgba(16, 185, 129, 0.35);
+}
+
+.mp-timeline-card.is-done {
+  opacity: 0.72;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.mp-timeline-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mp-time-chip {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #7dd3fc;
+  background: rgba(2, 132, 199, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  padding: 2px 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mp-timeline-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+  margin-top: 4px;
+}
+
+.mp-timeline-desc {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.mp-meal-preview {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 11px;
+  color: #e0f2fe;
+}
+
+.mp-timeline-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mp-check-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(71, 85, 105, 0.8);
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.mp-check-btn.checked {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: #34d399;
+  color: #6ee7b7;
+}
+
+.mp-water-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #0284c7, #06b6d4);
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 12px -2px rgba(2, 132, 199, 0.4);
+}
+
+.mp-goto-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  cursor: pointer;
+}
+
+/* Menú 7 Días: Botones de días */
+.mp-days-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.mp-day-btn {
+  padding: 8px 2px;
+  border-radius: 12px;
+  background: rgba(15, 26, 54, 0.85);
+  border: 1px solid rgba(51, 65, 85, 0.8);
+  color: #94a3b8;
+  font-size: 10.5px;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.mp-day-btn.active {
+  background: linear-gradient(135deg, #0284c7, #0891b2);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.mp-day-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #34d399;
+}
+
+/* Acordeones del Menú */
+.mp-meal-section {
+  border-radius: 18px;
+  background: rgba(15, 26, 54, 0.82);
+  border: 1px solid rgba(51, 65, 85, 0.8);
+  overflow: hidden;
+}
+
+.mp-meal-section-head {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #f8fafc;
+  text-align: left;
+}
+
+.mp-meal-section-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.mp-meal-section-sub {
+  font-size: 10.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.mp-chevron {
+  font-size: 12px;
+  color: #38bdf8;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.mp-meal-section.open .mp-chevron,
+.mp-option-card.open .mp-option-chevron {
+  transform: rotate(180deg);
+}
+
+.mp-meal-section-body {
+  display: none;
+  padding: 0 12px 12px 12px;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.mp-meal-section.open .mp-meal-section-body {
+  display: flex;
+}
+
+.mp-option-card {
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(71, 85, 105, 0.6);
+  overflow: hidden;
+}
+
+.mp-option-head {
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.mp-option-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.35;
+}
+
+.mp-option-meta {
+  font-size: 10px;
+  color: #7dd3fc;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.mp-option-chevron {
+  font-size: 11px;
+  color: #94a3b8;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.mp-option-body {
+  display: none;
+  padding: 10px 12px 12px 12px;
+  border-top: 1px solid rgba(51, 65, 85, 0.65);
+  flex-direction: column;
+  gap: 9px;
+}
+
+.mp-option-card.open .mp-option-body {
+  display: flex;
+}
+
+.mp-ing-box-a {
+  border-radius: 12px;
+  padding: 9px 10px;
+  background: rgba(6, 78, 59, 0.28);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+
+.mp-ing-box-e {
+  border-radius: 12px;
+  padding: 9px 10px;
+  background: rgba(120, 53, 15, 0.28);
+  border: 1px solid rgba(251, 191, 36, 0.32);
+}
+
+.mp-ing-label-a {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #34d399;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.mp-ing-label-e {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #fbbf24;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.mp-ing-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #e2e8f0;
+}
+
+.mp-steps-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mp-frank-tip {
+  border-radius: 12px;
+  padding: 9px 10px;
+  background: rgba(2, 132, 199, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  font-size: 11px;
+  line-height: 1.45;
+  color: #bae6fd;
+}
+
+.mp-log-meal-btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #10b981, #0d9488);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.35);
+}
+
+.mp-log-meal-btn:active {
+  transform: scale(0.98);
+}
+
+/* Semáforo ¿Puedo Comer? */
+.mp-search-input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1.5px solid rgba(51, 65, 85, 0.9);
+  color: #f8fafc;
+  font-size: 12px;
+  outline: none;
+}
+
+.mp-search-input:focus {
+  border-color: #38bdf8;
+}
+
+.mp-cat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mp-cat-pill {
+  padding: 6px 10px;
+  border-radius: 11px;
+  background: rgba(15, 26, 54, 0.85);
+  border: 1px solid rgba(51, 65, 85, 0.8);
+  color: #94a3b8;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mp-cat-pill.active {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.mp-traffic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mp-traffic-card {
+  border-radius: 15px;
+  padding: 11px 12px;
+  background: rgba(15, 26, 54, 0.85);
+  border: 1px solid rgba(51, 65, 85, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mp-traffic-card.status-green {
+  border-left: 4px solid #10b981;
+}
+
+.mp-traffic-card.status-amber {
+  border-left: 4px solid #f59e0b;
+}
+
+.mp-traffic-card.status-red {
+  border-left: 4px solid #f43f5e;
+}
+
+.mp-traffic-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mp-traffic-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.mp-traffic-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.mp-traffic-badge-green {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+.mp-traffic-badge-amber {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.mp-traffic-badge-red {
+  background: rgba(244, 63, 94, 0.2);
+  color: #fda4af;
+  border: 1px solid rgba(251, 113, 133, 0.38);
+}
+
+.mp-traffic-note {
+  font-size: 11px;
+  line-height: 1.4;
+  color: #cbd5e1;
+}
+
+/* Mi Progreso: Checklist y Peso */
+.mp-checklist-item {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: rgba(15, 26, 54, 0.85);
+  border: 1px solid rgba(51, 65, 85, 0.85);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s ease;
+}
+
+.mp-checklist-item.checked {
+  background: rgba(6, 78, 59, 0.35);
+  border-color: #34d399;
+  color: #d1fae5;
+}
+
+.mp-check-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 2px solid #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  flex-shrink: 0;
+  color: transparent;
+}
+
+.mp-checklist-item.checked .mp-check-box {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.mp-weight-card {
+  border-radius: 18px;
+  padding: 14px;
+  background: rgba(15, 26, 54, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.mp-weight-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mp-weight-stat-box {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(51, 65, 85, 0.75);
+  border-radius: 12px;
+  padding: 8px;
+  text-align: center;
+}
+
+.mp-weight-stat-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #94a3b8;
+  display: block;
+}
+
+.mp-weight-stat-val {
+  font-size: 14px;
+  font-weight: 900;
+  color: #f8fafc;
+  margin-top: 2px;
+  display: block;
+}
+
+.mp-weight-diff-good {
+  color: #34d399 !important;
+}
+
+.mp-weight-diff-up {
+  color: #fbbf24 !important;
+}
+
+.mp-weight-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.mp-weight-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(51, 65, 85, 0.65);
+  font-size: 11.5px;
+  color: #e2e8f0;
+}
+
+.mp-del-btn {
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ======================================================== */
+/* MODO SOLEADO (LIGHT THEME) PARA MI PLAN 3x1              */
+/* ======================================================== */
+html.light-theme .mp-profile-btn {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+html.light-theme .mp-profile-title {
+  color: #0f172a !important;
+}
+
+html.light-theme .mp-profile-sub {
+  color: #64748b !important;
+}
+
+html.light-theme .mp-profile-btn.active-cristian {
+  background: linear-gradient(135deg, #e0f2fe 0%, #ecfdf5 100%) !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.15) !important;
+}
+
+html.light-theme .mp-profile-btn.active-cristian .mp-profile-sub {
+  color: #0369a1 !important;
+}
+
+html.light-theme .mp-profile-btn.active-esposa {
+  background: linear-gradient(135deg, #fdf2f8 0%, #ecfdf5 100%) !important;
+  border-color: #db2777 !important;
+  box-shadow: 0 4px 14px rgba(219, 39, 119, 0.14) !important;
+}
+
+html.light-theme .mp-profile-btn.active-esposa .mp-profile-sub {
+  color: #9d174d !important;
+}
+
+html.light-theme .mp-banner-cristian {
+  background: linear-gradient(145deg, #f0f9ff 0%, #ffffff 60%, #ecfdf5 100%) !important;
+  border-color: #7dd3fc !important;
+}
+
+html.light-theme .mp-banner-esposa {
+  background: linear-gradient(145deg, #fdf2f8 0%, #ffffff 60%, #ecfdf5 100%) !important;
+  border-color: #f9a8d4 !important;
+}
+
+html.light-theme .mp-banner-title {
+  color: #0f172a !important;
+}
+
+html.light-theme .mp-banner-cristian .mp-banner-tag {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: #7dd3fc !important;
+}
+
+html.light-theme .mp-banner-esposa .mp-banner-tag {
+  background: #fce7f3 !important;
+  color: #9d174d !important;
+  border-color: #f9a8d4 !important;
+}
+
+html.light-theme .mp-rule-chip {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+
+html.light-theme .mp-rule-chip strong {
+  color: #0369a1 !important;
+}
+
+html.light-theme .mp-banner-esposa .mp-rule-chip strong {
+  color: #be185d !important;
+}
+
+html.light-theme .mp-safety-box {
+  background: #ecfdf5 !important;
+  border-color: #6ee7b7 !important;
+  color: #065f46 !important;
+}
+
+html.light-theme .mp-safety-box strong {
+  color: #047857 !important;
+}
+
+html.light-theme .mp-water-meter {
+  background: #ffffff !important;
+  border-color: #bae6fd !important;
+}
+
+html.light-theme .mp-water-meter-row {
+  color: #0f172a !important;
+}
+
+html.light-theme .mp-progress-track {
+  background: #e2e8f0 !important;
+}
+
+html.light-theme .mp-detox-accordion {
+  background: #fff7ed !important;
+  border-color: #fdba74 !important;
+}
+
+html.light-theme .mp-detox-summary {
+  color: #9a3412 !important;
+}
+
+html.light-theme .mp-detox-body {
+  color: #334155 !important;
+  border-top-color: #fed7aa !important;
+}
+
+html.light-theme .mp-nav-pill {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+html.light-theme .mp-nav-pill.active {
+  background: linear-gradient(135deg, #0284c7, #0891b2) !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .mp-now-banner {
+  background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%) !important;
+  border-color: #10b981 !important;
+}
+
+html.light-theme .mp-now-badge {
+  background: #059669 !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .mp-timeline-card {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light-theme .mp-timeline-card.is-now {
+  background: linear-gradient(145deg, #ecfdf5 0%, #ffffff 100%) !important;
+  border-color: #10b981 !important;
+}
+
+html.light-theme .mp-time-chip {
+  background: #e0f2fe !important;
+  border-color: #bae6fd !important;
+  color: #0369a1 !important;
+}
+
+html.light-theme .mp-timeline-title {
+  color: #0f172a !important;
+}
+
+html.light-theme .mp-timeline-desc {
+  color: #334155 !important;
+}
+
+html.light-theme .mp-meal-preview {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+html.light-theme .mp-check-btn {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+html.light-theme .mp-check-btn.checked {
+  background: #d1fae5 !important;
+  border-color: #10b981 !important;
+  color: #065f46 !important;
+}
+
+html.light-theme .mp-water-quick-btn {
+  background: linear-gradient(135deg, #0284c7, #0891b2) !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .mp-goto-menu-btn {
+  background: #e0f2fe !important;
+  border-color: #7dd3fc !important;
+  color: #0369a1 !important;
+}
+
+html.light-theme .mp-day-btn {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+html.light-theme .mp-day-btn.active {
+  background: linear-gradient(135deg, #0284c7, #0891b2) !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .mp-meal-section {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light-theme .mp-meal-section-title,
+html.light-theme .mp-option-name {
+  color: #0f172a !important;
+}
+
+html.light-theme .mp-meal-section-sub {
+  color: #64748b !important;
+}
+
+html.light-theme .mp-option-card {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light-theme .mp-option-meta {
+  color: #0369a1 !important;
+}
+
+html.light-theme .mp-option-body {
+  border-top-color: #e2e8f0 !important;
+}
+
+html.light-theme .mp-ing-box-a {
+  background: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+}
+
+html.light-theme .mp-ing-box-e {
+  background: #fffbeb !important;
+  border-color: #fde68a !important;
+}
+
+html.light-theme .mp-ing-label-a {
+  color: #047857 !important;
+}
+
+html.light-theme .mp-ing-label-e {
+  color: #b45309 !important;
+}
+
+html.light-theme .mp-ing-list,
+html.light-theme .mp-steps-list {
+  color: #1e293b !important;
+}
+
+html.light-theme .mp-frank-tip {
+  background: #f0f9ff !important;
+  border-color: #bae6fd !important;
+  color: #0c4a6e !important;
+}
+
+html.light-theme .mp-log-meal-btn {
+  background: linear-gradient(135deg, #059669, #0d9488) !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .mp-search-input {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html.light-theme .mp-cat-pill {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+html.light-theme .mp-cat-pill.active {
+  background: #0284c7 !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .mp-traffic-card {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light-theme .mp-traffic-name {
+  color: #0f172a !important;
+}
+
+html.light-theme .mp-traffic-note {
+  color: #334155 !important;
+}
+
+html.light-theme .mp-traffic-badge-green {
+  background: #d1fae5 !important;
+  color: #065f46 !important;
+  border-color: #6ee7b7 !important;
+}
+
+html.light-theme .mp-traffic-badge-amber {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #fcd34d !important;
+}
+
+html.light-theme .mp-traffic-badge-red {
+  background: #ffe4e6 !important;
+  color: #9f1239 !important;
+  border-color: #fda4af !important;
+}
+
+html.light-theme .mp-checklist-item {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+html.light-theme .mp-checklist-item.checked {
+  background: #ecfdf5 !important;
+  border-color: #10b981 !important;
+  color: #065f46 !important;
+}
+
+html.light-theme .mp-weight-card {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.light-theme .mp-weight-stat-box,
+html.light-theme .mp-weight-row {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+html.light-theme .mp-weight-stat-val {
+  color: #0f172a !important;
+}
+
+html.light-theme .mp-weight-diff-good {
+  color: #047857 !important;
+}
+
+html.light-theme .mp-weight-diff-up {
+  color: #b45309 !important;
+}
+
+html.light-theme .mp-del-btn {
+  background: #ffe4e6 !important;
+  border-color: #fda4af !important;
+  color: #be123c !important;
+}
+
 
 

@@ -1,7 +1,7 @@
 // HabitFlow Service Worker - Code Ahumada
-// Versión: habitflow-v1.0.36
+// Versión: habitflow-v1.0.37
 
-const CACHE_NAME = 'habitflow-v1.0.36';
+const CACHE_NAME = 'habitflow-v1.0.37';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const ASSETS_TO_CACHE = [
   './js/reminders.js',
   './js/habits.js',
   './js/diet.js',
+  './js/meal-plan.js',
   './js/tips.js',
   './data/daily_tips.json',
   './js/updater.js',
