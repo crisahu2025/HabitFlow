@@ -3,6 +3,9 @@ name: Compilar APK Android HabitFlow
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'data/recipes_catalog.json'
+      - 'data/daily_tips.json'
   workflow_dispatch:
 
 permissions:

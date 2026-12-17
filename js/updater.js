@@ -5,8 +5,8 @@
  * Code Ahumada • Director Cristian
  */
 
-const CURRENT_VERSION = 'v1.0.37';
-const CURRENT_VERSION_CODE = 37;
+const CURRENT_VERSION = 'v1.0.38';
+const CURRENT_VERSION_CODE = 38;
 const GITHUB_REPO_API = 'https://api.github.com/repos/crisahu2025/HabitFlow/releases/latest';
 
 class UpdateManager {

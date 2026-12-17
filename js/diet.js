@@ -13,6 +13,20 @@
  * 4. Registro diario de comidas con sumatoria de calorías y balance metabólico.
  */
 
+const REMOTE_RECIPES_URL = 'https://raw.githubusercontent.com/crisahu2025/HabitFlow/main/data/recipes_catalog.json';
+const LOCAL_RECIPES_URL = './data/recipes_catalog.json';
+const RECIPES_STORAGE_KEY = 'habitflow_recipes_catalog_v1';
+
+const DEFAULT_BREAKFAST_SUBCATEGORIES = [
+  { id: 'huevos', label: 'Huevos & Omelettes', emoji: '🥚' },
+  { id: 'palta_tostones', label: 'Palta & Tostones 3x1', emoji: '🥑' },
+  { id: 'proteinas_blancas', label: 'Pollo, Pavo & Pescado', emoji: '🍗' },
+  { id: 'lacteos_dulces', label: 'Yogur, Quesos & Dulces 3x1', emoji: '🧀' },
+  { id: 'batidos', label: 'Batidos Metabólicos', emoji: '🥤' },
+  { id: 'jugos_verdes', label: 'Jugos Verdes Matutinos', emoji: '🥬' },
+  { id: 'embarazo_suave', label: 'Embarazo & Digestión Suave', emoji: '🤰' }
+];
+
 const DIET_RECIPES = [
   // ==========================================
   // DESAYUNOS 3x1
@@ -541,7 +555,22 @@ class DietManager {
   constructor() {
     this.currentSubTab = 'plan'; // 'plan' | 'scanner' | 'plate' | 'recipes'
     this.selectedRecipeCategory = 'all';
+    this.selectedBreakfastSubcategory = 'all';
+    this.selectedProfileFilter = 'all'; // 'all' | 'excited' | 'pregnancy'
     this.currentSearchQuery = '';
+    this.searchDebounceTimer = null;
+    this.PAGE_SIZE = 20;
+    this.visibleRecipeCount = this.PAGE_SIZE;
+
+    // Catálogo dinámico (remoto / local / fallback)
+    this.recipes = this.normalizeFallbackRecipes(DIET_RECIPES);
+    this.breakfastSubcategories = [...DEFAULT_BREAKFAST_SUBCATEGORIES];
+    this.catalogVersion = 'fallback-local';
+    this.catalogUpdatedAt = null;
+    this.lastSyncedAt = null;
+    this.catalogSourceLabel = 'Respaldo local';
+    this.isSyncingRecipes = false;
+
     this.scannedImageBase64 = null;
     this.analysisResult = null;
     this.activeDetectedItems = {
@@ -552,7 +581,18 @@ class DietManager {
 
   init() {
     this.setupListeners();
+    const hasCachedCatalog = this.loadCachedRecipesCatalog();
     this.renderDietSection();
+
+    // Si no había caché local o tiene pocas recetas, cargar el respaldo embebido local al instante
+    if (!hasCachedCatalog || this.recipes.length < 50) {
+      this.loadLocalEmbeddedRecipes().finally(() => {
+        this.syncRemoteRecipes({ silent: true });
+      });
+    } else {
+      // Ya tenemos catálogo completo cacheado: actualizar en segundo plano desde GitHub
+      this.syncRemoteRecipes({ silent: true });
+    }
   }
 
   setupListeners() {
@@ -562,12 +602,103 @@ class DietManager {
       photoInput.addEventListener('change', (e) => this.handlePhotoSelected(e));
     }
 
-    // Buscador de recetas en vivo
+    // Buscador de recetas en vivo (con debounce liviano y sin perder foco)
     const searchInput = document.getElementById('diet-recipe-search');
+    const clearSearchBtn = document.getElementById('btn-clear-recipe-search');
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
-        this.currentSearchQuery = e.target.value.toLowerCase().trim();
-        this.renderRecipeList();
+        const val = e.target.value || '';
+        if (clearSearchBtn) clearSearchBtn.classList.toggle('hidden', val.trim().length === 0);
+        clearTimeout(this.searchDebounceTimer);
+        this.searchDebounceTimer = setTimeout(() => {
+          this.currentSearchQuery = val.toLowerCase().trim();
+          this.visibleRecipeCount = this.PAGE_SIZE;
+          this.renderRecipesSection();
+        }, 110);
+      });
+    }
+
+    if (clearSearchBtn) {
+      clearSearchBtn.addEventListener('click', () => {
+        if (searchInput) {
+          searchInput.value = '';
+          searchInput.focus();
+        }
+        clearSearchBtn.classList.add('hidden');
+        this.currentSearchQuery = '';
+        this.visibleRecipeCount = this.PAGE_SIZE;
+        this.renderRecipesSection();
+      });
+    }
+
+    // Botón sincronizar recetas desde la nube
+    const syncBtn = document.getElementById('btn-sync-remote-recipes');
+    if (syncBtn) {
+      syncBtn.addEventListener('click', () => {
+        if (window.soundEngine) window.soundEngine.playTap();
+        this.syncRemoteRecipes({ silent: false });
+      });
+    }
+
+    // Delegación segura: Filtro por perfil (Todos / Excitado / Embarazo)
+    const profileContainer = document.getElementById('diet-profile-filters');
+    if (profileContainer) {
+      profileContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-profile-filter]');
+        if (!btn) return;
+        const profile = btn.getAttribute('data-profile-filter');
+        if (profile) this.setProfileFilter(profile);
+      });
+    }
+
+    // Delegación segura: Categorías principales
+    const categoryContainer = document.getElementById('diet-category-filters');
+    if (categoryContainer) {
+      categoryContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-category]');
+        if (!btn) return;
+        const category = btn.getAttribute('data-category');
+        if (category) this.filterRecipeCategory(category);
+      });
+    }
+
+    // Delegación segura: Subcategorías de desayunos
+    const subcatContainer = document.getElementById('diet-breakfast-subcats-list');
+    if (subcatContainer) {
+      subcatContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-breakfast-subcat]');
+        if (!btn) return;
+        const subcat = btn.getAttribute('data-breakfast-subcat');
+        if (subcat) this.filterBreakfastSubcategory(subcat);
+      });
+    }
+
+    // Delegación segura: Abrir modal de receta (ZERO-XSS, sin onclick inline)
+    const cardsContainer = document.getElementById('diet-recipe-cards-container');
+    if (cardsContainer) {
+      cardsContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-open-recipe-id]');
+        if (!btn) return;
+        const recipeId = btn.getAttribute('data-open-recipe-id');
+        if (recipeId) this.openRecipeModal(recipeId);
+      });
+    }
+
+    // Delegación segura: Paginación liviana
+    const paginationContainer = document.getElementById('diet-recipe-pagination');
+    if (paginationContainer) {
+      paginationContainer.addEventListener('click', (e) => {
+        const btnMore = e.target.closest('[data-pagination-action]');
+        if (!btnMore) return;
+        const action = btnMore.getAttribute('data-pagination-action');
+        if (window.soundEngine) window.soundEngine.playTap();
+        if (action === 'more') {
+          this.visibleRecipeCount += this.PAGE_SIZE;
+          this.renderRecipeList();
+        } else if (action === 'all') {
+          this.visibleRecipeCount = 9999;
+          this.renderRecipeList();
+        }
       });
     }
   }
@@ -576,7 +707,7 @@ class DietManager {
     this.renderTodaySummaryCard();
     this.renderSubTabNavigation();
     this.renderTodayMealLog();
-    this.renderRecipeList();
+    this.renderRecipesSection();
     this.renderFoodCatalog();
     if (this.currentSubTab === 'plan' && window.mealPlanManager && typeof window.mealPlanManager.render === 'function') {
       window.mealPlanManager.render();
@@ -1145,16 +1276,338 @@ Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (
   }
 
   // ==========================================
-  // RECETARIO SALUDABLE 3x1
+  // CATÁLOGO REMOTO EN CALIENTE + RECETARIO 3x1
   // ==========================================
+  normalizeFallbackRecipes(list) {
+    return (Array.isArray(list) ? list : []).map(r => this.sanitizeRecipeItem(r)).filter(Boolean);
+  }
+
+  sanitizeRecipeItem(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const allowedCategories = ['desayuno', 'almuerzo', 'cena', 'merienda'];
+    const id = typeof raw.id === 'string' ? raw.id.trim() : '';
+    const title = typeof raw.title === 'string' ? raw.title.trim() : '';
+    const category = allowedCategories.includes(raw.category) ? raw.category : null;
+    if (!id || !title || !category) return null;
+
+    const typeAPercent = Number.isFinite(Number(raw.typeAPercent))
+      ? Math.min(100, Math.max(0, Math.round(Number(raw.typeAPercent))))
+      : 75;
+    const typeEPercent = Number.isFinite(Number(raw.typeEPercent))
+      ? Math.min(100, Math.max(0, Math.round(Number(raw.typeEPercent))))
+      : Math.max(0, 100 - typeAPercent);
+
+    const toStringArray = (arr) => Array.isArray(arr)
+      ? arr.map(v => String(v || '').trim()).filter(Boolean)
+      : [];
+
+    const subcategory = (category === 'desayuno' && typeof raw.subcategory === 'string' && raw.subcategory.trim())
+      ? raw.subcategory.trim()
+      : null;
+
+    return {
+      id,
+      category,
+      subcategory,
+      title,
+      emoji: typeof raw.emoji === 'string' && raw.emoji.trim() ? raw.emoji.trim() : '🍽️',
+      prepTime: typeof raw.prepTime === 'string' && raw.prepTime.trim() ? raw.prepTime.trim() : '10 min',
+      calories: Math.max(0, Math.round(Number(raw.calories) || 350)),
+      protein: Math.max(0, Math.round(Number(raw.protein) || 20)),
+      carbs: Math.max(0, Math.round(Number(raw.carbs) || 15)),
+      fat: Math.max(0, Math.round(Number(raw.fat) || 18)),
+      typeAPercent,
+      typeEPercent,
+      summary: typeof raw.summary === 'string' ? raw.summary.trim() : '',
+      itemsA: toStringArray(raw.itemsA),
+      itemsE: toStringArray(raw.itemsE),
+      instructions: toStringArray(raw.instructions),
+      frankTip: typeof raw.frankTip === 'string' ? raw.frankTip.trim() : 'Mantener 3/4 de Alimentos Tipo A estabiliza tu insulina.',
+      excitedFriendly: Boolean(raw.excitedFriendly),
+      pregnancySafe: Boolean(raw.pregnancySafe),
+      liverFriendly: raw.liverFriendly !== undefined ? Boolean(raw.liverFriendly) : true
+    };
+  }
+
+  sanitizeCatalogPayload(raw) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.recipes)) return null;
+    const cleanRecipes = [];
+    const seenIds = new Set();
+
+    for (const item of raw.recipes) {
+      const sanitized = this.sanitizeRecipeItem(item);
+      if (sanitized && !seenIds.has(sanitized.id)) {
+        seenIds.add(sanitized.id);
+        cleanRecipes.push(sanitized);
+      }
+    }
+
+    if (cleanRecipes.length < 20) return null;
+
+    let cleanSubcats = DEFAULT_BREAKFAST_SUBCATEGORIES;
+    if (Array.isArray(raw.breakfastSubcategories) && raw.breakfastSubcategories.length > 0) {
+      const parsedSubs = raw.breakfastSubcategories
+        .filter(s => s && typeof s.id === 'string' && typeof s.label === 'string')
+        .map(s => ({
+          id: s.id.trim(),
+          label: s.label.trim(),
+          emoji: typeof s.emoji === 'string' && s.emoji.trim() ? s.emoji.trim() : '🍳'
+        }));
+      if (parsedSubs.length > 0) cleanSubcats = parsedSubs;
+    }
+
+    return {
+      version: typeof raw.version === 'string' && raw.version.trim() ? raw.version.trim() : '1.0',
+      updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : null,
+      source: typeof raw.source === 'string' ? raw.source : 'Frank Suárez • Dieta 3x1',
+      breakfastSubcategories: cleanSubcats,
+      recipes: cleanRecipes
+    };
+  }
+
+  applyCatalogData(catalog, { sourceLabel = 'Nube', syncedAt = null } = {}) {
+    this.recipes = catalog.recipes;
+    this.breakfastSubcategories = catalog.breakfastSubcategories || DEFAULT_BREAKFAST_SUBCATEGORIES;
+    this.catalogVersion = catalog.version || '1.0';
+    this.catalogUpdatedAt = catalog.updatedAt || null;
+    this.catalogSourceLabel = sourceLabel;
+    if (syncedAt) this.lastSyncedAt = syncedAt;
+    this.renderRecipesSection();
+  }
+
+  loadCachedRecipesCatalog() {
+    try {
+      const rawText = localStorage.getItem(RECIPES_STORAGE_KEY);
+      if (!rawText) return false;
+      const parsed = JSON.parse(rawText);
+      const clean = this.sanitizeCatalogPayload(parsed);
+      if (!clean) return false;
+      this.applyCatalogData(clean, {
+        sourceLabel: parsed._sourceLabel || 'Caché local',
+        syncedAt: parsed._syncedAt || null
+      });
+      return true;
+    } catch (e) {
+      console.warn('[DietManager] Error al leer caché de recetas:', e);
+      return false;
+    }
+  }
+
+  saveCachedRecipesCatalog(catalog, sourceLabel) {
+    try {
+      const payload = {
+        ...catalog,
+        _sourceLabel: sourceLabel,
+        _syncedAt: new Date().toISOString()
+      };
+      localStorage.setItem(RECIPES_STORAGE_KEY, JSON.stringify(payload));
+      return payload._syncedAt;
+    } catch (e) {
+      console.warn('[DietManager] No se pudo guardar el recetario en localStorage:', e);
+      return new Date().toISOString();
+    }
+  }
+
+  async loadLocalEmbeddedRecipes() {
+    try {
+      const res = await fetch(`${LOCAL_RECIPES_URL}?v=3.8`, { cache: 'no-store' });
+      if (!res.ok) return false;
+      const raw = await res.json();
+      const clean = this.sanitizeCatalogPayload(raw);
+      if (!clean) return false;
+      const syncedAt = this.saveCachedRecipesCatalog(clean, 'Catálogo integrado');
+      this.applyCatalogData(clean, { sourceLabel: 'Catálogo integrado', syncedAt });
+      return true;
+    } catch (e) {
+      console.warn('[DietManager] Respaldo local embebido no disponible:', e);
+      return false;
+    }
+  }
+
+  async syncRemoteRecipes({ silent = true } = {}) {
+    if (this.isSyncingRecipes) return;
+    this.isSyncingRecipes = true;
+    this.updateSyncButtonUI(true);
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+
+    try {
+      const res = await fetch(`${REMOTE_RECIPES_URL}?t=${Date.now()}`, {
+        cache: 'no-store',
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const raw = await res.json();
+      const clean = this.sanitizeCatalogPayload(raw);
+      if (!clean) throw new Error('Catálogo remoto inválido o incompleto');
+
+      const changed = clean.version !== this.catalogVersion || clean.recipes.length !== this.recipes.length;
+      const syncedAt = this.saveCachedRecipesCatalog(clean, 'Nube actualizada');
+      this.applyCatalogData(clean, { sourceLabel: 'Nube actualizada', syncedAt });
+
+      if (window.reminderManager && typeof window.reminderManager.showToast === 'function') {
+        if (changed) {
+          window.reminderManager.showToast(`✨ Recetario actualizado desde la nube (${clean.recipes.length} recetas)`);
+        } else if (!silent) {
+          window.reminderManager.showToast(`✅ Recetario al día (${clean.recipes.length} recetas)`);
+        }
+      }
+    } catch (e) {
+      clearTimeout(timer);
+      console.warn('[DietManager] Sincronización remota no disponible, usando copia local:', e.message);
+      if (!silent) {
+        // Reintentar cargar el local embebido si todavía tenía pocos ítems
+        if (this.recipes.length < 50) {
+          await this.loadLocalEmbeddedRecipes();
+        }
+        if (window.reminderManager && typeof window.reminderManager.showToast === 'function') {
+          window.reminderManager.showToast('📡 Sin conexión a la nube. Mostrando tu recetario offline.');
+        }
+      }
+    } finally {
+      this.isSyncingRecipes = false;
+      this.updateSyncButtonUI(false);
+    }
+  }
+
+  updateSyncButtonUI(loading) {
+    const btn = document.getElementById('btn-sync-remote-recipes');
+    const icon = document.getElementById('icon-sync-remote-recipes');
+    const label = document.getElementById('label-sync-remote-recipes');
+    if (btn) btn.disabled = Boolean(loading);
+    if (icon) icon.classList.toggle('animate-spin', Boolean(loading));
+    if (label) label.textContent = loading ? 'Sincronizando...' : 'Actualizar';
+  }
+
+  renderRecipesSection() {
+    this.renderCatalogStatusBanner();
+    this.renderProfileFilterPills();
+    this.renderCategoryFilterPills();
+    this.renderBreakfastSubcategoriesBar();
+    this.renderRecipeList();
+  }
+
+  renderCatalogStatusBanner() {
+    const countEl = document.getElementById('diet-catalog-total-badge');
+    const metaEl = document.getElementById('diet-catalog-sync-meta');
+
+    const total = this.recipes.length;
+    const breakfasts = this.recipes.filter(r => r.category === 'desayuno').length;
+
+    if (countEl) {
+      countEl.textContent = `${total} recetas • ${breakfasts} desayunos`;
+    }
+
+    if (metaEl) {
+      let timePart = '';
+      if (this.lastSyncedAt) {
+        try {
+          const d = new Date(this.lastSyncedAt);
+          if (!Number.isNaN(d.getTime())) {
+            timePart = ` • Sincronizado ${d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })} hs`;
+          }
+        } catch (e) {
+          // ignore
+        }
+      }
+      metaEl.textContent = `Catálogo v${this.catalogVersion} • ${this.catalogSourceLabel}${timePart}`;
+    }
+  }
+
+  setProfileFilter(profile) {
+    const allowed = ['all', 'excited', 'pregnancy'];
+    if (!allowed.includes(profile)) return;
+    if (window.soundEngine) window.soundEngine.playTap();
+    this.selectedProfileFilter = profile;
+    this.visibleRecipeCount = this.PAGE_SIZE;
+    this.renderRecipesSection();
+  }
+
   filterRecipeCategory(category) {
+    const allowed = ['all', 'desayuno', 'almuerzo', 'cena', 'merienda'];
+    if (!allowed.includes(category)) return;
     if (window.soundEngine) window.soundEngine.playTap();
     this.selectedRecipeCategory = category;
+    if (category !== 'desayuno') {
+      this.selectedBreakfastSubcategory = 'all';
+    }
+    this.visibleRecipeCount = this.PAGE_SIZE;
+    this.renderRecipesSection();
+  }
+
+  filterBreakfastSubcategory(subcat) {
+    if (window.soundEngine) window.soundEngine.playTap();
+    this.selectedBreakfastSubcategory = subcat || 'all';
+    if (this.selectedBreakfastSubcategory !== 'all') {
+      this.selectedRecipeCategory = 'desayuno';
+    }
+    this.visibleRecipeCount = this.PAGE_SIZE;
+    this.renderRecipesSection();
+  }
+
+  getRecipesMatchingProfileAndSearch() {
+    let list = this.recipes;
+
+    if (this.selectedProfileFilter === 'excited') {
+      list = list.filter(r => r.excitedFriendly);
+    } else if (this.selectedProfileFilter === 'pregnancy') {
+      list = list.filter(r => r.pregnancySafe);
+    }
+
+    if (this.currentSearchQuery) {
+      const q = this.currentSearchQuery;
+      list = list.filter(r =>
+        r.title.toLowerCase().includes(q) ||
+        r.summary.toLowerCase().includes(q) ||
+        r.itemsA.some(item => item.toLowerCase().includes(q)) ||
+        r.itemsE.some(item => item.toLowerCase().includes(q))
+      );
+    }
+
+    return list;
+  }
+
+  renderProfileFilterPills() {
+    document.querySelectorAll('.diet-profile-pill').forEach(btn => {
+      const val = btn.getAttribute('data-profile-filter');
+      const active = val === this.selectedProfileFilter;
+      btn.classList.toggle('active', active);
+    });
+  }
+
+  renderCategoryFilterPills() {
+    const base = this.getRecipesMatchingProfileAndSearch();
+    const counts = {
+      all: base.length,
+      desayuno: 0,
+      almuerzo: 0,
+      cena: 0,
+      merienda: 0
+    };
+    base.forEach(r => {
+      if (Object.prototype.hasOwnProperty.call(counts, r.category)) {
+        counts[r.category]++;
+      }
+    });
+
+    const labels = {
+      all: `Todos (${counts.all})`,
+      desayuno: `🌅 Desayunos (${counts.desayuno})`,
+      almuerzo: `☀️ Almuerzos (${counts.almuerzo})`,
+      cena: `🌙 Cenas (${counts.cena})`,
+      merienda: `🍓 Colaciones (${counts.merienda})`
+    };
 
     document.querySelectorAll('.diet-recipe-pill').forEach(btn => {
       const cat = btn.getAttribute('data-category');
-      const active = cat === category;
+      const active = cat === this.selectedRecipeCategory;
       btn.classList.toggle('active', active);
+      if (labels[cat]) {
+        btn.textContent = labels[cat];
+      }
       if (active) {
         btn.classList.add('bg-sky-500', 'text-white', 'shadow');
         btn.classList.remove('text-slate-400', 'hover:text-white', 'bg-slate-800');
@@ -1163,96 +1616,194 @@ Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (
         btn.classList.add('text-slate-400', 'hover:text-white', 'bg-slate-800');
       }
     });
+  }
 
-    this.renderRecipeList();
+  renderBreakfastSubcategoriesBar() {
+    const wrapper = document.getElementById('diet-breakfast-subcats-wrap');
+    const listEl = document.getElementById('diet-breakfast-subcats-list');
+    const countLabel = document.getElementById('diet-breakfast-subcats-count');
+    if (!wrapper || !listEl) return;
+
+    const shouldShow = this.selectedRecipeCategory === 'desayuno' || this.selectedRecipeCategory === 'all';
+    wrapper.classList.toggle('hidden', !shouldShow);
+    if (!shouldShow) return;
+
+    const breakfasts = this.getRecipesMatchingProfileAndSearch().filter(r => r.category === 'desayuno');
+    if (countLabel) {
+      countLabel.textContent = `${breakfasts.length} opciones`;
+    }
+
+    const countsBySub = {};
+    breakfasts.forEach(r => {
+      if (r.subcategory) {
+        countsBySub[r.subcategory] = (countsBySub[r.subcategory] || 0) + 1;
+      }
+    });
+
+    const allBtnActive = this.selectedBreakfastSubcategory === 'all';
+    const pillsHtml = [
+      `<button type="button" data-breakfast-subcat="all" class="diet-subcat-pill ${allBtnActive ? 'active' : ''}">
+        ✨ Todos (${breakfasts.length})
+      </button>`
+    ];
+
+    this.breakfastSubcategories.forEach(sub => {
+      const c = countsBySub[sub.id] || 0;
+      const isActive = this.selectedBreakfastSubcategory === sub.id;
+      pillsHtml.push(`
+        <button type="button" data-breakfast-subcat="${this.escapeHtml(sub.id)}" class="diet-subcat-pill ${isActive ? 'active' : ''}">
+          ${this.escapeHtml(sub.emoji)} ${this.escapeHtml(sub.label)} (${c})
+        </button>
+      `);
+    });
+
+    listEl.innerHTML = pillsHtml.join('');
+  }
+
+  getSubcategoryMeta(subcatId) {
+    if (!subcatId) return null;
+    return this.breakfastSubcategories.find(s => s.id === subcatId) || null;
   }
 
   renderRecipeList() {
     const container = document.getElementById('diet-recipe-cards-container');
+    const paginationEl = document.getElementById('diet-recipe-pagination');
+    const counterEl = document.getElementById('diet-recipe-showing-counter');
     if (!container) return;
 
-    let filtered = DIET_RECIPES;
+    let filtered = this.getRecipesMatchingProfileAndSearch();
 
-    // Filtro por categoría
     if (this.selectedRecipeCategory !== 'all') {
       filtered = filtered.filter(r => r.category === this.selectedRecipeCategory);
     }
 
-    // Filtro por buscador
-    if (this.currentSearchQuery) {
-      filtered = filtered.filter(r => 
-        r.title.toLowerCase().includes(this.currentSearchQuery) ||
-        r.summary.toLowerCase().includes(this.currentSearchQuery) ||
-        r.itemsA.some(item => item.toLowerCase().includes(this.currentSearchQuery)) ||
-        r.itemsE.some(item => item.toLowerCase().includes(this.currentSearchQuery))
-      );
+    if (this.selectedRecipeCategory === 'desayuno' && this.selectedBreakfastSubcategory !== 'all') {
+      filtered = filtered.filter(r => r.subcategory === this.selectedBreakfastSubcategory);
     }
 
-    if (filtered.length === 0) {
+    const totalFiltered = filtered.length;
+    const shownList = filtered.slice(0, this.visibleRecipeCount);
+
+    if (counterEl) {
+      const sectionWord = this.selectedRecipeCategory === 'desayuno'
+        ? 'desayunos'
+        : this.selectedRecipeCategory === 'almuerzo'
+          ? 'almuerzos'
+          : this.selectedRecipeCategory === 'cena'
+            ? 'cenas'
+            : this.selectedRecipeCategory === 'merienda'
+              ? 'colaciones'
+              : 'recetas';
+      counterEl.textContent = totalFiltered > 0
+        ? `Mostrando ${shownList.length} de ${totalFiltered} ${sectionWord}`
+        : `0 ${sectionWord} encontradas`;
+    }
+
+    if (totalFiltered === 0) {
+      const searchHint = this.currentSearchQuery
+        ? ` con "<strong>${this.escapeHtml(this.currentSearchQuery)}</strong>"`
+        : '';
       container.innerHTML = `
-        <div class="col-span-full p-8 text-center text-slate-400 text-xs">
-          No encontramos recetas con el término "<strong>${this.escapeHtml(this.currentSearchQuery)}</strong>".
+        <div class="col-span-full p-6 rounded-2xl bg-slate-900/60 border border-slate-800 text-center text-slate-400 text-xs">
+          No encontramos recetas${searchHint} para este filtro. Probá cambiar de perfil o categoría.
         </div>
       `;
+      if (paginationEl) paginationEl.innerHTML = '';
       return;
     }
 
     const categoryBadges = {
       desayuno: { label: 'Desayuno', bg: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
       almuerzo: { label: 'Almuerzo', bg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
-      merienda: { label: 'Merienda', bg: 'bg-sky-500/20 text-sky-300 border-sky-500/30' },
+      merienda: { label: 'Colación', bg: 'bg-sky-500/20 text-sky-300 border-sky-500/30' },
       cena: { label: 'Cena Ligera', bg: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30' }
     };
 
-    container.innerHTML = filtered.map(recipe => {
+    container.innerHTML = shownList.map(recipe => {
       const cat = categoryBadges[recipe.category] || categoryBadges.desayuno;
+      const subMeta = recipe.category === 'desayuno' ? this.getSubcategoryMeta(recipe.subcategory) : null;
+
+      const profileBadges = [];
+      if (recipe.excitedFriendly) {
+        profileBadges.push('<span class="diet-tag-excited">⚡ Excitado</span>');
+      }
+      if (recipe.pregnancySafe) {
+        profileBadges.push('<span class="diet-tag-pregnancy">🤰 Embarazo OK</span>');
+      }
+
       return `
         <div class="glass-card p-4 rounded-3xl border border-slate-800 hover:border-sky-500/40 transition-all flex flex-col justify-between gap-3 shadow-md group">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-[9px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${cat.bg}">
-                ${cat.label}
-              </span>
+            <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[9px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${cat.bg}">
+                  ${this.escapeHtml(cat.label)}
+                </span>
+                ${subMeta ? `<span class="diet-subcat-tag">${this.escapeHtml(subMeta.emoji)} ${this.escapeHtml(subMeta.label)}</span>` : ''}
+              </div>
               <div class="flex items-center gap-1.5 text-[10px] text-slate-400 font-semibold">
-                <span>⏱️ ${recipe.prepTime}</span>
+                <span>⏱️ ${this.escapeHtml(recipe.prepTime)}</span>
                 <span>•</span>
-                <span class="text-emerald-400 font-bold">${recipe.calories} kcal</span>
+                <span class="text-emerald-400 font-bold">${Number(recipe.calories)} kcal</span>
               </div>
             </div>
 
             <div class="flex items-start gap-2.5">
-              <span class="text-2xl p-2 rounded-2xl bg-slate-800/80 border border-slate-700/80 group-hover:scale-105 transition-transform">
-                ${recipe.emoji}
+              <span class="text-2xl p-2 rounded-2xl bg-slate-800/80 border border-slate-700/80 group-hover:scale-105 transition-transform shrink-0">
+                ${this.escapeHtml(recipe.emoji)}
               </span>
-              <div>
+              <div class="min-w-0">
                 <h4 class="text-xs font-bold text-white group-hover:text-sky-300 transition-colors leading-snug">
                   ${this.escapeHtml(recipe.title)}
                 </h4>
                 <p class="text-[11px] text-slate-400 line-clamp-2 mt-1">
                   ${this.escapeHtml(recipe.summary)}
                 </p>
+                ${profileBadges.length > 0 ? `<div class="flex items-center gap-1.5 flex-wrap mt-2">${profileBadges.join('')}</div>` : ''}
               </div>
             </div>
           </div>
 
-          <!-- Desglose Rápido 3x1 -->
-          <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
-            <div class="flex items-center gap-2 text-[10px]">
-              <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-bold">3/4 Tipo A</span>
-              <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 font-bold">1/4 Tipo E</span>
+          <!-- Desglose Rápido 3x1 + Acción Delegada Zero-XSS -->
+          <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 text-[10px]">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-bold">${Number(recipe.typeAPercent)}% Tipo A</span>
+              <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 font-bold">${Number(recipe.typeEPercent)}% Tipo E</span>
             </div>
-            <button type="button" onclick="window.dietManager.openRecipeModal('${recipe.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 hover:bg-sky-500 hover:text-white text-xs font-bold active:scale-95 transition-all">
+            <button type="button" data-open-recipe-id="${this.escapeHtml(recipe.id)}" class="diet-open-recipe-btn px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 hover:bg-sky-500 hover:text-white text-xs font-bold active:scale-95 transition-all shrink-0">
               Ver Receta →
             </button>
           </div>
         </div>
       `;
     }).join('');
+
+    if (paginationEl) {
+      const remaining = totalFiltered - shownList.length;
+      if (remaining > 0) {
+        const nextStep = Math.min(this.PAGE_SIZE, remaining);
+        const showAllBtn = totalFiltered <= 35
+          ? `<button type="button" data-pagination-action="all" class="diet-page-btn-secondary">Ver todas de esta sección (${totalFiltered})</button>`
+          : '';
+        paginationEl.innerHTML = `
+          <div class="flex flex-col gap-2 pt-1">
+            <button type="button" data-pagination-action="more" class="diet-page-btn-primary">
+              ⬇️ Ver ${nextStep} recetas más (quedan ${remaining})
+            </button>
+            ${showAllBtn}
+          </div>
+        `;
+      } else {
+        paginationEl.innerHTML = totalFiltered > this.PAGE_SIZE
+          ? `<p class="text-[10px] text-center text-slate-400 py-1">✓ Estás viendo las ${totalFiltered} recetas de esta sección</p>`
+          : '';
+      }
+    }
   }
 
   // --- Modal de Detalle de Receta ---
   openRecipeModal(recipeId) {
-    const recipe = DIET_RECIPES.find(r => r.id === recipeId);
+    const recipe = this.recipes.find(r => r.id === recipeId);
     if (!recipe) return;
 
     if (window.soundEngine) window.soundEngine.playTap();
@@ -1264,6 +1815,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (
     const elEmoji = document.getElementById('modal-recipe-emoji');
     const elTime = document.getElementById('modal-recipe-time');
     const elCals = document.getElementById('modal-recipe-calories');
+    const elBadges = document.getElementById('modal-recipe-badges');
     const elProtein = document.getElementById('modal-recipe-protein');
     const elCarbs = document.getElementById('modal-recipe-carbs');
     const elFat = document.getElementById('modal-recipe-fat');
@@ -1280,6 +1832,25 @@ Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (
     if (elProtein) elProtein.textContent = `${recipe.protein}g`;
     if (elCarbs) elCarbs.textContent = `${recipe.carbs}g`;
     if (elFat) elFat.textContent = `${recipe.fat}g`;
+
+    if (elBadges) {
+      const badges = [];
+      const subMeta = recipe.category === 'desayuno' ? this.getSubcategoryMeta(recipe.subcategory) : null;
+      if (subMeta) {
+        badges.push(`<span class="diet-subcat-tag">${this.escapeHtml(subMeta.emoji)} ${this.escapeHtml(subMeta.label)}</span>`);
+      }
+      if (recipe.excitedFriendly) {
+        badges.push('<span class="diet-tag-excited">⚡ Apto Excitado</span>');
+      }
+      if (recipe.pregnancySafe) {
+        badges.push('<span class="diet-tag-pregnancy">🤰 Seguro en Embarazo</span>');
+      }
+      if (recipe.liverFriendly) {
+        badges.push('<span class="diet-tag-liver">🫀 Cuida el Hígado</span>');
+      }
+      elBadges.innerHTML = badges.join('');
+      elBadges.classList.toggle('hidden', badges.length === 0);
+    }
 
     if (elItemsA) {
       elItemsA.innerHTML = recipe.itemsA.map(item => `

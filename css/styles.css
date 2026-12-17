@@ -1780,5 +1780,282 @@ html.light-theme .mp-del-btn {
   color: #be123c !important;
 }
 
+/* ======================================================== */
+/* RECETARIO REMOTO 3x1 (DARK MODE + MODO SOLEADO)          */
+/* ======================================================== */
+.diet-catalog-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 13px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.25) 0%, rgba(15, 26, 54, 0.92) 60%, rgba(6, 78, 59, 0.28) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.diet-catalog-count-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.diet-sync-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 11px;
+  border-radius: 13px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.diet-sync-btn:active {
+  transform: scale(0.95);
+}
+
+.diet-sync-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.diet-profile-pill {
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: rgba(15, 26, 54, 0.9);
+  border: 1px solid rgba(51, 65, 85, 0.85);
+  color: #94a3b8;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  line-height: 1.2;
+}
+
+.diet-profile-pill.active {
+  background: linear-gradient(135deg, #0284c7, #0891b2);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+}
+
+.diet-subcats-panel {
+  padding: 10px 11px;
+  border-radius: 18px;
+  background: rgba(15, 26, 54, 0.72);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.diet-subcat-pill {
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(71, 85, 105, 0.65);
+  color: #cbd5e1;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.diet-subcat-pill.active {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  border-color: #fbbf24;
+  color: #0f172a;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.28);
+}
+
+.diet-subcat-tag {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  color: #cbd5e1;
+  border: 1px solid rgba(71, 85, 105, 0.6);
+}
+
+.diet-tag-excited {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+}
+
+.diet-tag-pregnancy {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(244, 114, 182, 0.18);
+  color: #fbcfe8;
+  border: 1px solid rgba(244, 114, 182, 0.36);
+}
+
+.diet-tag-liver {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.diet-page-btn-primary {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0284c7, #0891b2);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+  transition: transform 0.15s ease;
+}
+
+.diet-page-btn-primary:active {
+  transform: scale(0.97);
+}
+
+.diet-page-btn-secondary {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(71, 85, 105, 0.7);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* MODO SOLEADO (LIGHT THEME) PARA RECETARIO REMOTO */
+html.light-theme .diet-catalog-banner {
+  background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 60%, #ecfdf5 100%) !important;
+  border-color: #bae6fd !important;
+}
+
+html.light-theme .diet-catalog-count-pill {
+  background: #d1fae5 !important;
+  color: #065f46 !important;
+  border-color: #6ee7b7 !important;
+}
+
+html.light-theme .diet-sync-btn {
+  background: #e0f2fe !important;
+  border-color: #7dd3fc !important;
+  color: #0369a1 !important;
+}
+
+html.light-theme .diet-profile-pill {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+html.light-theme .diet-profile-pill.active {
+  background: linear-gradient(135deg, #0284c7, #0891b2) !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .diet-subcats-panel {
+  background: #fffbeb !important;
+  border-color: #fde68a !important;
+}
+
+html.light-theme .diet-subcats-title {
+  color: #b45309 !important;
+}
+
+html.light-theme .diet-subcat-pill {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+
+html.light-theme .diet-subcat-pill.active {
+  background: linear-gradient(135deg, #d97706, #f59e0b) !important;
+  border-color: #d97706 !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .diet-subcat-tag {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.light-theme .diet-tag-excited {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: #7dd3fc !important;
+}
+
+html.light-theme .diet-tag-pregnancy {
+  background: #fce7f3 !important;
+  color: #9d174d !important;
+  border-color: #f9a8d4 !important;
+}
+
+html.light-theme .diet-tag-liver {
+  background: #d1fae5 !important;
+  color: #065f46 !important;
+  border-color: #6ee7b7 !important;
+}
+
+html.light-theme .diet-open-recipe-btn {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+}
+
+html.light-theme .diet-page-btn-primary {
+  background: linear-gradient(135deg, #0284c7, #0891b2) !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .diet-page-btn-secondary {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+html.light-theme #recipe-detail-modal .text-amber-200 {
+  color: #92400e !important;
+}
+
+html.light-theme #recipe-detail-modal .text-emerald-400 {
+  color: #047857 !important;
+}
+
+html.light-theme #recipe-detail-modal .text-amber-400 {
+  color: #b45309 !important;
+}
+
+html.light-theme #recipe-detail-modal .text-sky-300,
+html.light-theme #recipe-detail-modal .text-sky-400 {
+  color: #0369a1 !important;
+}
+
+
 
 

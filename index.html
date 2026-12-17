@@ -10,12 +10,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="HabitFlow">
-  <link rel="manifest" href="./manifest.json?v=3.7">
+  <link rel="manifest" href="./manifest.json?v=3.8">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
 
   <!-- Tailwind CSS Estático Compilado (100% Offline, Arranque Instantáneo) -->
-  <link rel="stylesheet" href="./css/tailwind.min.css?v=3.7">
+  <link rel="stylesheet" href="./css/tailwind.min.css?v=3.8">
 
   <!-- Google Fonts: Inter / Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
   <!-- Custom Stylesheets con Versionado -->
-  <link rel="stylesheet" href="./css/styles.css?v=3.7">
+  <link rel="stylesheet" href="./css/styles.css?v=3.8">
   <style>
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -558,37 +558,94 @@
         </div>
       </div>
 
-      <!-- VISTA 3: RECETARIO SALUDABLE 3x1 -->
+      <!-- VISTA 3: RECETARIO SALUDABLE 3x1 (CON SINCRONIZACIÓN REMOTA EN CALIENTE) -->
       <div id="diet-view-recipes" class="diet-subtab-content hidden flex flex-col gap-3">
-        <!-- Buscador -->
-        <div class="relative">
-          <input id="diet-recipe-search" type="text" placeholder="Buscar recetas (pollo, palta, huevos...)" class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition-all">
-          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-          </svg>
+        <!-- Banner de Estado del Catálogo Remoto -->
+        <div class="diet-catalog-banner">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-extrabold text-white">📚 Recetario 3x1 en la Nube</span>
+              <span id="diet-catalog-total-badge" class="diet-catalog-count-pill">242 recetas • 210 desayunos</span>
+            </div>
+            <p id="diet-catalog-sync-meta" class="text-[10px] text-slate-400 mt-0.5 truncate">
+              Catálogo sincronizable sin reinstalar el APK
+            </p>
+          </div>
+          <button id="btn-sync-remote-recipes" type="button" class="diet-sync-btn shrink-0" title="Actualizar recetas desde la nube sin reinstalar">
+            <svg id="icon-sync-remote-recipes" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span id="label-sync-remote-recipes">Actualizar</span>
+          </button>
         </div>
 
-        <!-- Filtros por Categoría -->
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-          <button type="button" data-category="all" onclick="window.dietManager.filterRecipeCategory('all')" class="diet-recipe-pill active px-3 py-1.5 rounded-xl bg-sky-500 text-white text-[11px] font-bold shrink-0 transition-all shadow">
-            Todos (16)
+        <!-- Buscador Instantáneo -->
+        <div class="relative">
+          <input id="diet-recipe-search" type="text" placeholder="Buscar por título o ingrediente (pollo, palta, ricota, huevos...)" class="w-full pl-9 pr-9 py-2.5 rounded-2xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition-all">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <button id="btn-clear-recipe-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded-lg" title="Limpiar búsqueda">✕</button>
+        </div>
+
+        <!-- Filtro Rápido por Perfil -->
+        <div id="diet-profile-filters" class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-profile-filter="all" class="diet-profile-pill active">
+            👥 Todos
           </button>
-          <button type="button" data-category="desayuno" onclick="window.dietManager.filterRecipeCategory('desayuno')" class="diet-recipe-pill px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-[11px] font-bold shrink-0 transition-all">
-            🌅 Desayunos
+          <button type="button" data-profile-filter="excited" class="diet-profile-pill">
+            ⚡ Excitado (Cristian)
           </button>
-          <button type="button" data-category="almuerzo" onclick="window.dietManager.filterRecipeCategory('almuerzo')" class="diet-recipe-pill px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-[11px] font-bold shrink-0 transition-all">
-            ☀️ Almuerzos
+          <button type="button" data-profile-filter="pregnancy" class="diet-profile-pill">
+            🤰 Embarazo (Esposa)
           </button>
-          <button type="button" data-category="merienda" onclick="window.dietManager.filterRecipeCategory('merienda')" class="diet-recipe-pill px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-[11px] font-bold shrink-0 transition-all">
-            ☕ Meriendas
+        </div>
+
+        <!-- Filtros por Categoría Principal con Contadores Dinámicos -->
+        <div id="diet-category-filters" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+          <button type="button" data-category="all" class="diet-recipe-pill active px-3 py-1.5 rounded-xl bg-sky-500 text-white text-[11px] font-bold shrink-0 transition-all shadow">
+            Todos (242)
           </button>
-          <button type="button" data-category="cena" onclick="window.dietManager.filterRecipeCategory('cena')" class="diet-recipe-pill px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-[11px] font-bold shrink-0 transition-all">
-            🌙 Cenas Ligeras
+          <button type="button" data-category="desayuno" class="diet-recipe-pill px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-[11px] font-bold shrink-0 transition-all">
+            🌅 Desayunos (210)
           </button>
+          <button type="button" data-category="almuerzo" class="diet-recipe-pill px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-[11px] font-bold shrink-0 transition-all">
+            ☀️ Almuerzos (12)
+          </button>
+          <button type="button" data-category="cena" class="diet-recipe-pill px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-[11px] font-bold shrink-0 transition-all">
+            🌙 Cenas (12)
+          </button>
+          <button type="button" data-category="merienda" class="diet-recipe-pill px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-[11px] font-bold shrink-0 transition-all">
+            🍓 Colaciones (8)
+          </button>
+        </div>
+
+        <!-- Subcategorías Separadas de Desayunos -->
+        <div id="diet-breakfast-subcats-wrap" class="diet-subcats-panel">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 diet-subcats-title">
+              🌅 Secciones de Desayunos 3x1
+            </span>
+            <span id="diet-breakfast-subcats-count" class="text-[10px] font-bold text-slate-400">
+              210 opciones
+            </span>
+          </div>
+          <div id="diet-breakfast-subcats-list" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        </div>
+
+        <!-- Contador de Resultados Mostrados -->
+        <div class="flex items-center justify-between px-1">
+          <span id="diet-recipe-showing-counter" class="text-[11px] font-bold text-slate-400">
+            Mostrando 20 de 242 recetas
+          </span>
+          <span class="text-[10px] text-emerald-400 font-semibold">100% Método 3x1</span>
         </div>
 
         <!-- Grid de Tarjetas de Recetas -->
         <div id="diet-recipe-cards-container" class="grid grid-cols-1 gap-3"></div>
+
+        <!-- Paginación Liviana -->
+        <div id="diet-recipe-pagination" class="mt-1"></div>
       </div>
     </section>
 
@@ -1069,11 +1126,11 @@
       <div class="glass-card p-4 rounded-2xl border border-slate-800 flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Actualizaciones de APK</span>
-          <span id="apk-installed-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">v1.0.37</span>
+          <span id="apk-installed-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">v1.0.38</span>
         </div>
         <div class="flex items-center justify-between text-xs text-slate-300">
           <span>Versión Instalada:</span>
-          <span id="apk-installed-version-text" class="font-extrabold text-white">v1.0.37 (Android APK Nativo)</span>
+          <span id="apk-installed-version-text" class="font-extrabold text-white">v1.0.38 (Android APK Nativo)</span>
         </div>
         <div class="flex items-center justify-between text-xs text-slate-300">
           <span>Estado del Sistema:</span>
@@ -1131,7 +1188,7 @@
         </p>
         <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-800 flex items-center justify-between">
           <span>© 2026 Code Ahumada</span>
-          <span>Versión 1.0.37</span>
+          <span>Versión 1.0.38</span>
         </div>
       </div>
     </section>
@@ -1301,13 +1358,14 @@
 
       <div class="flex items-start gap-3">
         <span id="modal-recipe-emoji" class="text-3xl p-2.5 rounded-2xl bg-slate-800 border border-slate-700 shrink-0">🍳</span>
-        <div>
+        <div class="min-w-0">
           <h3 id="modal-recipe-title" class="text-sm font-extrabold text-white leading-snug">Omelette Metabólico</h3>
           <div class="flex items-center gap-2 text-[10px] text-slate-400 font-semibold mt-1">
             <span>⏱️ <span id="modal-recipe-time">15 min</span></span>
             <span>•</span>
             <span id="modal-recipe-calories" class="text-emerald-400 font-bold">380 kcal</span>
           </div>
+          <div id="modal-recipe-badges" class="flex items-center gap-1.5 flex-wrap mt-2"></div>
         </div>
       </div>
 
@@ -1703,11 +1761,11 @@
       <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 text-xs flex flex-col gap-1.5">
         <div class="flex items-center justify-between text-slate-400">
           <span>Versión instalada:</span>
-          <span id="modal-update-installed-version" class="font-bold text-slate-300">v1.0.37</span>
+          <span id="modal-update-installed-version" class="font-bold text-slate-300">v1.0.38</span>
         </div>
         <div class="flex items-center justify-between text-slate-400">
           <span>Nueva versión:</span>
-          <span id="modal-update-version-label" class="font-extrabold text-emerald-400">v1.0.37</span>
+          <span id="modal-update-version-label" class="font-extrabold text-emerald-400">v1.0.38</span>
         </div>
       </div>
 
@@ -1774,18 +1832,18 @@
   <!-- INPUT OCULTO DE SUBIDA DE FOTO DE PERFIL (Cámara o Galería) -->
   <input type="file" id="input-avatar-photo" accept="image/*" class="hidden">
 
-  <!-- SCRIPTS MODULARES CON VERSIONADO QUERY PARAMS (?v=3.7) -->
-  <script src="./js/storage.js?v=3.7"></script>
-  <script src="./js/auth.js?v=3.7"></script>
-  <script src="./js/audio.js?v=3.7"></script>
-  <script src="./js/reminders.js?v=3.7"></script>
-  <script src="./js/habits.js?v=3.7"></script>
-  <script src="./js/diet.js?v=3.7"></script>
-  <script src="./js/meal-plan.js?v=3.7"></script>
-  <script src="./js/tips.js?v=3.7"></script>
-  <script src="./js/updater.js?v=3.7"></script>
-  <script src="./js/ads.js?v=3.7"></script>
-  <script src="./js/app.js?v=3.7"></script>
-  <script src="./js/pwa.js?v=3.7"></script>
+  <!-- SCRIPTS MODULARES CON VERSIONADO QUERY PARAMS (?v=3.8) -->
+  <script src="./js/storage.js?v=3.8"></script>
+  <script src="./js/auth.js?v=3.8"></script>
+  <script src="./js/audio.js?v=3.8"></script>
+  <script src="./js/reminders.js?v=3.8"></script>
+  <script src="./js/habits.js?v=3.8"></script>
+  <script src="./js/diet.js?v=3.8"></script>
+  <script src="./js/meal-plan.js?v=3.8"></script>
+  <script src="./js/tips.js?v=3.8"></script>
+  <script src="./js/updater.js?v=3.8"></script>
+  <script src="./js/ads.js?v=3.8"></script>
+  <script src="./js/app.js?v=3.8"></script>
+  <script src="./js/pwa.js?v=3.8"></script>
 </body>
 </html>

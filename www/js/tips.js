@@ -115,18 +115,38 @@ class TipsManager {
   constructor() {
     this.feedData = null;
     this.activeTip = null;
-    const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
-    this.REMOTE_FEED_URL = isNative
-      ? 'https://habitflow-gray.vercel.app/data/daily_tips.json'
-      : './data/daily_tips.json';
+    this.REMOTE_FEED_URL = 'https://raw.githubusercontent.com/crisahu2025/HabitFlow/main/data/daily_tips.json';
     this.LOCAL_FEED_URL = './data/daily_tips.json';
     this.STORAGE_KEY = 'habitflow_cached_tips_v1';
+    this._listenersBound = false;
   }
 
   init() {
+    this.setupListeners();
     this.loadCachedFeed();
     this.fetchRemoteFeed();
     this.renderTipsSection();
+  }
+
+  setupListeners() {
+    if (this._listenersBound) return;
+    this._listenersBound = true;
+    const pastContainer = document.getElementById('tips-past-list-container');
+    if (pastContainer) {
+      pastContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-open-tip-id]');
+        if (!btn) return;
+        const tipId = btn.getAttribute('data-open-tip-id');
+        if (tipId) this.openTipModal(tipId);
+      });
+    }
+  }
+
+  sanitizeExternalUrl(url) {
+    const fallback = 'https://www.youtube.com/@MetabolismoTV/shorts';
+    if (typeof url !== 'string') return fallback;
+    const trimmed = url.trim();
+    return /^https:\/\//i.test(trimmed) ? trimmed : fallback;
   }
 
   loadCachedFeed() {
@@ -145,7 +165,7 @@ class TipsManager {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const res = await fetch(`${baseUrl}?t=${Date.now()}`, { signal: controller.signal });
+        const res = await fetch(`${baseUrl}?t=${Date.now()}`, { cache: 'no-store', signal: controller.signal });
         clearTimeout(timer);
         if (res.ok) return await res.json();
       } catch (e) {
@@ -263,8 +283,8 @@ class TipsManager {
         if (elShortCaption) elShortCaption.textContent = tip.metabolismoTvShort.caption || 'Consejo en video de Frank Suárez';
         if (elShortBtn) {
           elShortBtn.onclick = () => {
-            const url = tip.metabolismoTvShort.youtubeUrl || 'https://www.youtube.com/@MetabolismoTV/shorts';
-            window.open(url, '_blank');
+            const url = this.sanitizeExternalUrl(tip.metabolismoTvShort.youtubeUrl);
+            window.open(url, '_blank', 'noopener,noreferrer');
           };
         }
       }
@@ -290,17 +310,17 @@ class TipsManager {
       <div class="glass-card p-3.5 rounded-2xl border border-slate-800 hover:border-sky-500/40 transition-all flex items-center justify-between gap-3 shadow-sm">
         <div class="flex items-center gap-3 min-w-0">
           <span class="text-2xl p-2 rounded-xl bg-slate-800 border border-slate-700 shrink-0">
-            ${pt.fruit ? pt.fruit.icon : '💡'}
+            ${this.escapeHtml(pt.fruit && pt.fruit.icon ? pt.fruit.icon : '💡')}
           </span>
           <div class="min-w-0">
             <span class="text-[9px] font-extrabold uppercase tracking-wider text-sky-400">
-              ${pt.fruit ? pt.fruit.targetOrgan : 'Metabolismo TV'}
+              ${this.escapeHtml(pt.fruit && pt.fruit.targetOrgan ? pt.fruit.targetOrgan : 'Metabolismo TV')}
             </span>
             <h4 class="text-xs font-bold text-white truncate mt-0.5">${this.escapeHtml(pt.title)}</h4>
             <p class="text-[10px] text-slate-400 truncate mt-0.5">${this.escapeHtml(pt.frankAdvice)}</p>
           </div>
         </div>
-        <button type="button" onclick="window.tipsManager.openTipModal('${pt.id}')" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 hover:bg-sky-500 hover:text-white text-xs font-bold shrink-0 transition-all active:scale-95">
+        <button type="button" data-open-tip-id="${this.escapeHtml(pt.id)}" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 hover:bg-sky-500 hover:text-white text-xs font-bold shrink-0 transition-all active:scale-95">
           Ver →
         </button>
       </div>
@@ -332,7 +352,8 @@ class TipsManager {
 
     if (btnShort && tip.metabolismoTvShort) {
       btnShort.onclick = () => {
-        window.open(tip.metabolismoTvShort.youtubeUrl || 'https://www.youtube.com/@MetabolismoTV/shorts', '_blank');
+        const safeUrl = this.sanitizeExternalUrl(tip.metabolismoTvShort.youtubeUrl);
+        window.open(safeUrl, '_blank', 'noopener,noreferrer');
       };
     }
 

@@ -1,6 +1,6 @@
 {
   "name": "habitflow",
-  "version": "1.0.37",
+  "version": "1.0.38",
   "description": "**Code Ahumada**   *Desarrollado para el Director Cristian*",
   "main": "sw.js",
   "scripts": {
