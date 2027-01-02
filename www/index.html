@@ -10,12 +10,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="HabitFlow">
-  <link rel="manifest" href="./manifest.json?v=3.8">
+  <link rel="manifest" href="./manifest.json?v=4.0">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
 
   <!-- Tailwind CSS Estático Compilado (100% Offline, Arranque Instantáneo) -->
-  <link rel="stylesheet" href="./css/tailwind.min.css?v=3.8">
+  <link rel="stylesheet" href="./css/tailwind.min.css?v=4.0">
 
   <!-- Google Fonts: Inter / Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
   <!-- Custom Stylesheets con Versionado -->
-  <link rel="stylesheet" href="./css/styles.css?v=3.8">
+  <link rel="stylesheet" href="./css/styles.css?v=4.0">
   <style>
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -449,27 +449,39 @@
       </div>
 
       <!-- SELECTOR DE SUB-PESTAÑAS DIETA 3x1 -->
-      <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-900/90 border border-slate-800">
-        <button type="button" data-subtab="plan" onclick="window.dietManager.switchSubTab('plan')" class="diet-subtab-btn active py-2 px-1 text-[10px] font-bold rounded-xl transition-all flex items-center justify-center gap-1">
-          <span>📅</span>
-          <span>Mi Plan</span>
-        </button>
-        <button type="button" data-subtab="scanner" onclick="window.dietManager.switchSubTab('scanner')" class="diet-subtab-btn py-2 px-1 text-[10px] font-bold rounded-xl transition-all flex items-center justify-center gap-1">
-          <span>🍽️</span>
-          <span>Mi Día</span>
-        </button>
-        <button type="button" data-subtab="plate" onclick="window.dietManager.switchSubTab('plate')" class="diet-subtab-btn py-2 px-1 text-[10px] font-bold rounded-xl transition-all flex items-center justify-center gap-1">
-          <span>📖</span>
-          <span>Método</span>
-        </button>
-        <button type="button" data-subtab="recipes" onclick="window.dietManager.switchSubTab('recipes')" class="diet-subtab-btn py-2 px-1 text-[10px] font-bold rounded-xl transition-all flex items-center justify-center gap-1">
-          <span>🍳</span>
-          <span>Recetas</span>
+      <div class="flex flex-col gap-1.5 p-1.5 rounded-2xl bg-slate-900/90 border border-slate-800">
+        <div class="grid grid-cols-4 gap-1">
+          <button type="button" data-subtab="plan" onclick="window.dietManager.switchSubTab('plan')" class="diet-subtab-btn active py-2 px-1 text-[10px] font-bold rounded-xl transition-all flex items-center justify-center gap-1">
+            <span>📅</span>
+            <span>Mi Plan</span>
+          </button>
+          <button type="button" data-subtab="scanner" onclick="window.dietManager.switchSubTab('scanner')" class="diet-subtab-btn py-2 px-1 text-[10px] font-bold rounded-xl transition-all flex items-center justify-center gap-1">
+            <span>🍽️</span>
+            <span>Mi Día</span>
+          </button>
+          <button type="button" data-subtab="plate" onclick="window.dietManager.switchSubTab('plate')" class="diet-subtab-btn py-2 px-1 text-[10px] font-bold rounded-xl transition-all flex items-center justify-center gap-1">
+            <span>📖</span>
+            <span>Método</span>
+          </button>
+          <button type="button" data-subtab="recipes" onclick="window.dietManager.switchSubTab('recipes')" class="diet-subtab-btn py-2 px-1 text-[10px] font-bold rounded-xl transition-all flex items-center justify-center gap-1">
+            <span>🍳</span>
+            <span>Recetas</span>
+          </button>
+        </div>
+        <button type="button" data-subtab="budget" onclick="window.dietManager.switchSubTab('budget')" class="diet-subtab-btn bp-nav-highlight-btn py-2 px-3 text-[11px] font-extrabold rounded-xl transition-all flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5">
+            <span>🛒</span>
+            <span>Plan por Presupuesto ($)</span>
+          </span>
+          <span class="bp-nav-pill">ARS • Súper</span>
         </button>
       </div>
 
       <!-- VISTA 0 (ACTIVA POR DEFECTO): MI PLAN 3x1 (CRISTIAN & MI ESPOSA) -->
       <div id="diet-view-plan" class="diet-subtab-content flex flex-col gap-4"></div>
+
+      <!-- VISTA 0B: PLANIFICADOR SEMANAL POR PRESUPUESTO EN ARS $ -->
+      <div id="diet-view-budget" class="diet-subtab-content hidden flex flex-col gap-4"></div>
 
       <!-- VISTA 1: MI DÍA (HISTORIAL DE COMIDAS HOY) -->
       <div id="diet-view-scanner" class="diet-subtab-content hidden flex flex-col gap-3">
@@ -1126,11 +1138,11 @@
       <div class="glass-card p-4 rounded-2xl border border-slate-800 flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Actualizaciones de APK</span>
-          <span id="apk-installed-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">v1.0.38</span>
+          <span id="apk-installed-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">v1.0.39</span>
         </div>
         <div class="flex items-center justify-between text-xs text-slate-300">
           <span>Versión Instalada:</span>
-          <span id="apk-installed-version-text" class="font-extrabold text-white">v1.0.38 (Android APK Nativo)</span>
+          <span id="apk-installed-version-text" class="font-extrabold text-white">v1.0.39 (Android APK Nativo)</span>
         </div>
         <div class="flex items-center justify-between text-xs text-slate-300">
           <span>Estado del Sistema:</span>
@@ -1188,7 +1200,7 @@
         </p>
         <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-800 flex items-center justify-between">
           <span>© 2026 Code Ahumada</span>
-          <span>Versión 1.0.38</span>
+          <span>Versión 1.0.39</span>
         </div>
       </div>
     </section>
@@ -1761,11 +1773,11 @@
       <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 text-xs flex flex-col gap-1.5">
         <div class="flex items-center justify-between text-slate-400">
           <span>Versión instalada:</span>
-          <span id="modal-update-installed-version" class="font-bold text-slate-300">v1.0.38</span>
+          <span id="modal-update-installed-version" class="font-bold text-slate-300">v1.0.39</span>
         </div>
         <div class="flex items-center justify-between text-slate-400">
           <span>Nueva versión:</span>
-          <span id="modal-update-version-label" class="font-extrabold text-emerald-400">v1.0.38</span>
+          <span id="modal-update-version-label" class="font-extrabold text-emerald-400">v1.0.39</span>
         </div>
       </div>
 
@@ -1832,18 +1844,19 @@
   <!-- INPUT OCULTO DE SUBIDA DE FOTO DE PERFIL (Cámara o Galería) -->
   <input type="file" id="input-avatar-photo" accept="image/*" class="hidden">
 
-  <!-- SCRIPTS MODULARES CON VERSIONADO QUERY PARAMS (?v=3.8) -->
-  <script src="./js/storage.js?v=3.8"></script>
-  <script src="./js/auth.js?v=3.8"></script>
-  <script src="./js/audio.js?v=3.8"></script>
-  <script src="./js/reminders.js?v=3.8"></script>
-  <script src="./js/habits.js?v=3.8"></script>
-  <script src="./js/diet.js?v=3.8"></script>
-  <script src="./js/meal-plan.js?v=3.8"></script>
-  <script src="./js/tips.js?v=3.8"></script>
-  <script src="./js/updater.js?v=3.8"></script>
-  <script src="./js/ads.js?v=3.8"></script>
-  <script src="./js/app.js?v=3.8"></script>
-  <script src="./js/pwa.js?v=3.8"></script>
+  <!-- SCRIPTS MODULARES CON VERSIONADO QUERY PARAMS (?v=4.0) -->
+  <script src="./js/storage.js?v=4.0"></script>
+  <script src="./js/auth.js?v=4.0"></script>
+  <script src="./js/audio.js?v=4.0"></script>
+  <script src="./js/reminders.js?v=4.0"></script>
+  <script src="./js/habits.js?v=4.0"></script>
+  <script src="./js/diet.js?v=4.0"></script>
+  <script src="./js/meal-plan.js?v=4.0"></script>
+  <script src="./js/budget-planner.js?v=4.0"></script>
+  <script src="./js/tips.js?v=4.0"></script>
+  <script src="./js/updater.js?v=4.0"></script>
+  <script src="./js/ads.js?v=4.0"></script>
+  <script src="./js/app.js?v=4.0"></script>
+  <script src="./js/pwa.js?v=4.0"></script>
 </body>
 </html>

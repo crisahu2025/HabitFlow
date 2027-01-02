@@ -1,5 +1,22 @@
 apply plugin: 'com.android.application'
 
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
+def resolvedStoreFile = keystoreProperties.getProperty('storeFile') ?: System.getenv('KEYSTORE_FILE') ?: 'habitflow-release.keystore'
+def resolvedStorePassword = keystoreProperties.getProperty('storePassword') ?: System.getenv('KEYSTORE_PASSWORD')
+def resolvedKeyAlias = keystoreProperties.getProperty('keyAlias') ?: System.getenv('KEY_ALIAS')
+def resolvedKeyPassword = keystoreProperties.getProperty('keyPassword') ?: System.getenv('KEY_PASSWORD')
+def hasReleaseSigning = Boolean.valueOf(
+    resolvedStorePassword != null && !resolvedStorePassword.trim().isEmpty() &&
+    resolvedKeyAlias != null && !resolvedKeyAlias.trim().isEmpty() &&
+    resolvedKeyPassword != null && !resolvedKeyPassword.trim().isEmpty() &&
+    file(resolvedStoreFile).exists()
+)
+
 android {
     namespace = "com.codeahumada.habitflow"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +24,8 @@ android {
         applicationId "com.codeahumada.habitflow"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 38
-        versionName "1.0.38"
+        versionCode 39
+        versionName "1.0.39"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -17,20 +34,13 @@ android {
         }
     }
     signingConfigs {
-        debug {
-            storeFile file('habitflow-release.keystore')
-            storePassword 'codeahumada2026'
-            keyAlias 'habitflow-release'
-            keyPassword 'codeahumada2026'
-            v1SigningEnabled true
-            v2SigningEnabled true
-            enableV3Signing = true
-        }
         release {
-            storeFile file('habitflow-release.keystore')
-            storePassword 'codeahumada2026'
-            keyAlias 'habitflow-release'
-            keyPassword 'codeahumada2026'
+            if (hasReleaseSigning) {
+                storeFile file(resolvedStoreFile)
+                storePassword resolvedStorePassword
+                keyAlias resolvedKeyAlias
+                keyPassword resolvedKeyPassword
+            }
             v1SigningEnabled true
             v2SigningEnabled true
             enableV3Signing = true
@@ -38,10 +48,16 @@ android {
     }
     buildTypes {
         debug {
-            signingConfig signingConfigs.debug
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
         release {
-            signingConfig signingConfigs.release
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            } else {
+                logger.warn("AVISO: Firma release no configurada. Creá android/keystore.properties o definí KEYSTORE_PASSWORD, KEY_ALIAS y KEY_PASSWORD.")
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

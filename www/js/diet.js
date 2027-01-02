@@ -712,6 +712,9 @@ class DietManager {
     if (this.currentSubTab === 'plan' && window.mealPlanManager && typeof window.mealPlanManager.render === 'function') {
       window.mealPlanManager.render();
     }
+    if (this.currentSubTab === 'budget' && window.budgetPlannerManager && typeof window.budgetPlannerManager.render === 'function') {
+      window.budgetPlannerManager.render();
+    }
   }
 
   // --- Resumen de Hoy y Barra de Progreso Metabólico ---
@@ -748,6 +751,9 @@ class DietManager {
       const tab = btn.getAttribute('data-subtab');
       const isActive = tab === this.currentSubTab;
       btn.classList.toggle('active', isActive);
+      if (btn.classList.contains('bp-nav-highlight-btn')) {
+        return;
+      }
       if (isActive) {
         btn.classList.add('bg-sky-500', 'text-white', 'shadow-md');
         btn.classList.remove('text-slate-400', 'hover:text-white', 'bg-slate-800/60');
@@ -770,6 +776,9 @@ class DietManager {
     this.renderSubTabNavigation();
     if (subTabName === 'plan' && window.mealPlanManager && typeof window.mealPlanManager.render === 'function') {
       window.mealPlanManager.render();
+    }
+    if (subTabName === 'budget' && window.budgetPlannerManager && typeof window.budgetPlannerManager.render === 'function') {
+      window.budgetPlannerManager.render();
     }
   }
 
@@ -1373,6 +1382,9 @@ Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (
     this.catalogSourceLabel = sourceLabel;
     if (syncedAt) this.lastSyncedAt = syncedAt;
     this.renderRecipesSection();
+    if (this.currentSubTab === 'budget' && window.budgetPlannerManager && typeof window.budgetPlannerManager.render === 'function') {
+      window.budgetPlannerManager.render();
+    }
   }
 
   loadCachedRecipesCatalog() {

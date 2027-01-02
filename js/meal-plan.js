@@ -11,11 +11,34 @@
   'use strict';
 
   const MP_STORAGE = {
+    PLAN_MODE: 'habitflow_mealplan_mode_v1',
     PROFILE: 'habitflow_mealplan_profile_v1',
     TIMELINE_DONE: 'habitflow_mealplan_timeline_v1',
     CHECKLIST_DONE: 'habitflow_mealplan_checklist_v1',
-    WEIGHT_LOG: 'habitflow_mealplan_weight_log_v1'
+    WEIGHT_LOG: 'habitflow_mealplan_weight_log_v1',
+    WEIGHT_LOG_PUBLIC: 'habitflow_mealplan_weight_log_public_v1'
   };
+
+  const PLAN_MODES = [
+    {
+      id: 'familia',
+      label: 'Embarazo Saludable (Cristian & Esposa)',
+      badge: 'Perfil Activo',
+      desc: 'Plan dual de Cristian (Sistema Excitado / Hígado) y cuidado prenatal 3x1.'
+    },
+    {
+      id: 'general',
+      label: 'Metabolismo 3x1 General (Bajar de peso)',
+      badge: 'Público 3x1',
+      desc: 'Plan universal de Frank Suárez para estabilizar insulina, desinflamar y bajar grasa.'
+    },
+    {
+      id: 'deporte',
+      label: 'Energía y Deporte',
+      badge: 'Rendimiento',
+      desc: 'Enfoque 3x1 con proteína magra, hidratación activa y energía limpia para entrenar.'
+    }
+  ];
 
   const DAY_META = [
     { key: 'lun', short: 'Lun', name: 'Lunes' },
@@ -2036,6 +2059,83 @@
       }
     ];
 
+    // Colaciones deportivas opcionales (Energía y Deporte)
+    const sportSnacks = [
+      {
+        id: 'sp_snack_1',
+        title: 'Yogur Natural Proteico + 1/2 Banana + Semillas de Chía (Post-Entreno)',
+        prepTime: '4 min',
+        calories: 240,
+        protein: 16,
+        carbs: 22,
+        fat: 9,
+        typeAPercent: 70,
+        typeEPercent: 30,
+        itemsA: ['200g de yogur natural firme sin azúcar', '1 cda de semillas de chía', 'Canela a gusto'],
+        itemsE: ['1/2 banana en rodajas (reposición rápida de glucógeno tras entrenar)'],
+        steps: [
+          'Serví el yogur natural bien frío en un bol.',
+          'Agregá la media banana en rodajas, semillas de chía y canela.',
+          'Consumilo dentro de los 45 minutos posteriores al entrenamiento.'
+        ],
+        tip: 'En días de entrenamiento intenso, ubicar tu porción controlada de Tipo E después de moverte recarga glucógeno muscular sin acumular grasa.'
+      },
+      {
+        id: 'sp_snack_2',
+        title: 'Rollitos de Pechuga o Pavo + 1 Manzana Verde + Almendras',
+        prepTime: '5 min',
+        calories: 260,
+        protein: 24,
+        carbs: 15,
+        fat: 11,
+        typeAPercent: 80,
+        typeEPercent: 20,
+        itemsA: ['90g de pechuga de pollo o pavo cocida', '10 almendras naturales'],
+        itemsE: ['1 manzana verde en gajos'],
+        steps: [
+          'Cortá la manzana verde en gajos crocantes.',
+          'Acompañá con la proteína magra y el puñado de almendras.'
+        ],
+        tip: 'Energía pareja sin picos ni bajones antes de una sesión de fuerza o cardio.'
+      },
+      {
+        id: 'sp_snack_3',
+        title: 'Batido Recuperador: Proteína Isolate, Espinaca y Frutillas',
+        prepTime: '4 min',
+        calories: 230,
+        protein: 27,
+        carbs: 12,
+        fat: 6,
+        typeAPercent: 85,
+        typeEPercent: 15,
+        itemsA: ['1 scoop de proteína whey isolate o vegetal sin azúcar', '250 ml de agua fresca', '1 puñado de espinaca fresca'],
+        itemsE: ['5 frutillas frescas'],
+        steps: [
+          'Licuá el agua fría con la proteína, espinaca y frutillas durante 35 segundos.',
+          'Tomalo fresco tras finalizar tu rutina de entrenamiento.'
+        ],
+        tip: 'Aporta aminoácidos de rápida absorción junto con potasio y magnesio para evitar calambres.'
+      },
+      {
+        id: 'sp_snack_4',
+        title: '2 Huevos Duros + Queso Magro + Galleta de Arroz Integral',
+        prepTime: '6 min',
+        calories: 245,
+        protein: 20,
+        carbs: 11,
+        fat: 13,
+        typeAPercent: 80,
+        typeEPercent: 20,
+        itemsA: ['2 huevos duros con pizca de sal marina', '30g de queso port salut light'],
+        itemsE: ['1 galleta de arroz integral'],
+        steps: [
+          'Pelá los huevos cocidos y condimentá con una pizca de sal marina y orégano.',
+          'Acompañá con el queso magro y la galleta de arroz.'
+        ],
+        tip: 'Práctico para llevar en mochila y sostener masa muscular durante jornadas activas.'
+      }
+    ];
+
     return {
       cristian: {
         desayuno: breakfastsCristian,
@@ -2047,6 +2147,17 @@
         almuerzo: lunchesEsposa,
         cena: dinnersEsposa,
         colaciones: pregnancySnacks
+      },
+      general: {
+        desayuno: breakfastsCristian,
+        almuerzo: lunchesCristian,
+        cena: dinnersCristian
+      },
+      deporte: {
+        desayuno: breakfastsCristian,
+        almuerzo: lunchesCristian,
+        cena: dinnersCristian,
+        colaciones: sportSnacks
       }
     };
   }
@@ -2211,6 +2322,163 @@
         desc: 'Agua moderada, desconectar pantallas y descansar profundo. Sin infusiones herbales ni suplementos sin aval de tu obstetra.',
         hasWaterBtn: true,
         waterSuggested: 'Sorbo suave'
+      }
+    ],
+    general: [
+      {
+        id: 'gen_slot_1',
+        start: 7.5,
+        end: 8.0,
+        range: '07:30 – 08:00',
+        emoji: '💧',
+        title: 'Al Despertar — Hidratación Inicial',
+        desc: 'Arrancá con 1 a 2 vasos de agua pura para activar el metabolismo y oxigenar tu cuerpo antes de desayunar.',
+        hasWaterBtn: true,
+        waterSuggested: '1–2 vasos'
+      },
+      {
+        id: 'gen_slot_2',
+        start: 8.0,
+        end: 9.0,
+        range: '08:00 – 09:00',
+        emoji: '🌅',
+        title: 'Desayuno 3x1 + Jugo Verde #1',
+        desc: 'Priorizá proteína de calidad + vegetales/grasas saludables (¾ Tipo A) y un toque controlado de carbohidrato (máx. ¼ Tipo E).',
+        mealSection: 'desayuno',
+        juiceKey: 'j1'
+      },
+      {
+        id: 'gen_slot_3',
+        start: 9.0,
+        end: 13.0,
+        range: '09:00 – 13:00',
+        emoji: '🚫💧',
+        title: 'Ventana Solo Agua Pura (Mañana)',
+        desc: 'Mantené la insulina baja tomando solo agua pura entre desayuno y almuerzo para activar la quema natural de grasa.',
+        hasWaterBtn: true,
+        waterSuggested: '3–4 vasos'
+      },
+      {
+        id: 'gen_slot_4',
+        start: 13.0,
+        end: 14.0,
+        range: '13:00 – 14:00',
+        emoji: '☀️',
+        title: 'Almuerzo 3x1 Equilibrado',
+        desc: 'Armá tu plato con ¾ de Alimentos Tipo A (proteína magra + ensalada/vegetales) y máximo ¼ de Alimentos Tipo E.',
+        mealSection: 'almuerzo'
+      },
+      {
+        id: 'gen_slot_5',
+        start: 14.0,
+        end: 19.5,
+        range: '14:00 – 19:30',
+        emoji: '🚶💧',
+        title: 'Agua Pura + Movimiento Diario',
+        desc: 'Completá tu meta de hidratación y sumá 30 a 45 minutos de caminata para reducir el estrés y mejorar la sensibilidad a la insulina.',
+        hasWaterBtn: true,
+        waterSuggested: '4–5 vasos'
+      },
+      {
+        id: 'gen_slot_6',
+        start: 19.5,
+        end: 20.5,
+        range: '19:30 – 20:30',
+        emoji: '🌙',
+        title: 'Cena Liviana 3x1 + Jugo Verde #2',
+        desc: 'Cená 2 a 3 horas antes de acostarte con proteína liviana y vegetales para descansar mejor y amanecer desinflamado.',
+        mealSection: 'cena',
+        juiceKey: 'j2'
+      },
+      {
+        id: 'gen_slot_7',
+        start: 20.5,
+        end: 22.5,
+        range: '20:30 – 22:30',
+        emoji: '😴',
+        title: 'Cierre de Hidratación y Sueño Reparador',
+        desc: 'Últimos sorbos de agua sin sobrecargar antes de dormir y descanso profundo de 7 a 8 horas.',
+        hasWaterBtn: true,
+        waterSuggested: '1–2 vasos'
+      }
+    ],
+    deporte: [
+      {
+        id: 'dep_slot_1',
+        start: 7.0,
+        end: 8.0,
+        range: '07:00 – 08:00',
+        emoji: '💧⚡',
+        title: 'Activación e Hidratación Pre-Jornada',
+        desc: 'Tomá 2 vasos de agua pura (podés sumar una pizca de sal marina si entrenás temprano) para lubricar articulaciones y activar energía.',
+        hasWaterBtn: true,
+        waterSuggested: '2 vasos (500 ml)'
+      },
+      {
+        id: 'dep_slot_2',
+        start: 8.0,
+        end: 9.0,
+        range: '08:00 – 09:00',
+        emoji: '🌅',
+        title: 'Desayuno Proteico 3x1 + Jugo Verde #1',
+        desc: 'Base alta en proteína y minerales (potasio/magnesio del Jugo Verde) para sostener rendimiento sin picos de azúcar.',
+        mealSection: 'desayuno',
+        juiceKey: 'j1'
+      },
+      {
+        id: 'dep_slot_3',
+        start: 10.5,
+        end: 12.0,
+        range: '10:30 – 12:00',
+        emoji: '🏋️💧',
+        title: 'Hidratación Activa / Bloque de Entrenamiento',
+        desc: 'Si entrenás a la mañana, hidratate cada 15–20 min. Si entrenás a la tarde, mantené agua constante para llegar bien hidratado.',
+        hasWaterBtn: true,
+        waterSuggested: '3–4 vasos'
+      },
+      {
+        id: 'dep_slot_4',
+        start: 13.0,
+        end: 14.0,
+        range: '13:00 – 14:00',
+        emoji: '☀️',
+        title: 'Almuerzo 3x1 de Recuperación Muscular',
+        desc: 'Porción generosa de proteína magra + vegetales verdes + ¼ de carbohidrato Tipo E limpio (batata, arroz integral o quinoa).',
+        mealSection: 'almuerzo'
+      },
+      {
+        id: 'dep_slot_5',
+        start: 16.5,
+        end: 18.5,
+        range: '16:30 – 18:30',
+        emoji: '⚡🥤',
+        title: 'Entrenamiento o Colación Post-Entreno 3x1',
+        desc: 'Hidratación reforzada + opción de colación deportiva (proteína + fruta medida o Jugo Verde #2) si realizaste entrenamiento intenso.',
+        hasWaterBtn: true,
+        mealSection: 'colaciones',
+        juiceKey: 'j2',
+        waterSuggested: '3–4 vasos'
+      },
+      {
+        id: 'dep_slot_6',
+        start: 20.0,
+        end: 21.0,
+        range: '20:00 – 21:00',
+        emoji: '🌙',
+        title: 'Cena Proteica de Reparación Nocturna',
+        desc: 'Pescado blanco, pollo o huevos con vegetales para reparar fibras musculares mientras dormís sin digestión pesada.',
+        mealSection: 'cena'
+      },
+      {
+        id: 'dep_slot_7',
+        start: 21.0,
+        end: 22.5,
+        range: '21:00 – 22:30',
+        emoji: '😴',
+        title: 'Relajación Muscular y Descanso Profundo',
+        desc: 'Estiramiento suave, hidratación moderada y 7–8 horas de sueño para consolidar fuerza, energía y metabolismo.',
+        hasWaterBtn: true,
+        waterSuggested: '1–2 vasos'
       }
     ]
   };
@@ -2670,6 +2938,22 @@
       { id: 'e_veggies', label: '🥬 Vegetales muy bien lavados / Jugo Verde suave' },
       { id: 'e_earlydinner', label: '🌙 Cena liviana temprana (sin acidez ni reflujo)' },
       { id: 'e_calm', label: '😌 Pausa de calma y descanso para Sistema Excitado' }
+    ],
+    general: [
+      { id: 'g_water', label: '💧 Cumplir mi meta diaria de agua pura' },
+      { id: 'g_3meals', label: '🍽️ Respetar proporción 3x1 (¾ Tipo A + máx. ¼ Tipo E)' },
+      { id: 'g_greens', label: '🥬 Sumar vegetales frescos o Jugos Verdes hoy' },
+      { id: 'g_walk', label: '🚶 Caminata o actividad física de 30–45 min' },
+      { id: 'g_earlydinner', label: '🌙 Cenar liviano 2–3 hs antes de dormir' },
+      { id: 'g_nosugar', label: '🚫 Evitar azúcares, gaseosas y harinas refinadas' }
+    ],
+    deporte: [
+      { id: 'd_water', label: '💧 Cumplir meta de agua + hidratación durante el entreno' },
+      { id: 'd_train', label: '🏋️ Completar mi sesión de entrenamiento / movimiento' },
+      { id: 'd_protein', label: '🍗 Proteína de calidad en cada comida principal' },
+      { id: 'd_timing', label: '⚡ Ubicar carbohidratos Tipo E limpios cerca del entreno' },
+      { id: 'd_minerals', label: '🥬 Vegetales o Jugo Verde para reponer potasio y magnesio' },
+      { id: 'd_sleep', label: '😴 Descansar 7–8 horas para recuperar músculos y energía' }
     ]
   };
 
@@ -2678,7 +2962,8 @@
   // =========================================================================
   class MealPlanManager {
     constructor() {
-      this.profile = this.loadProfile(); // 'cristian' | 'esposa'
+      this.planMode = this.loadPlanMode(); // 'familia' (default) | 'general' | 'deporte'
+      this.profile = this.loadProfile(); // 'cristian' | 'esposa' (cuando planMode === 'familia')
       this.activeView = 'schedule'; // 'schedule' | 'menu' | 'traffic' | 'progress'
       this.selectedDay = this.getTodayDayKey();
       this.trafficCategory = 'all';
@@ -2688,6 +2973,7 @@
       this._initialized = false;
       this._boundClick = null;
       this._boundInput = null;
+      this._boundChange = null;
       this._boundSubmit = null;
     }
 
@@ -2704,6 +2990,12 @@
       this.render();
     }
 
+    getActiveKey() {
+      if (this.planMode === 'general') return 'general';
+      if (this.planMode === 'deporte') return 'deporte';
+      return this.profile; // 'cristian' | 'esposa'
+    }
+
     getTodayKey() {
       if (window.storageManager && typeof window.storageManager.getTodayString === 'function') {
         return window.storageManager.getTodayString();
@@ -2716,6 +3008,25 @@
       const jsDay = new Date().getDay(); // 0=Dom, 1=Lun, ...
       const map = ['dom', 'lun', 'mar', 'mie', 'jue', 'vie', 'sab'];
       return map[jsDay] || 'lun';
+    }
+
+    loadPlanMode() {
+      try {
+        const saved = localStorage.getItem(MP_STORAGE.PLAN_MODE);
+        if (saved === 'general' || saved === 'deporte' || saved === 'familia') {
+          return saved;
+        }
+        return 'familia';
+      } catch (e) {
+        return 'familia';
+      }
+    }
+
+    savePlanMode(mode) {
+      this.planMode = (mode === 'general' || mode === 'deporte') ? mode : 'familia';
+      try {
+        localStorage.setItem(MP_STORAGE.PLAN_MODE, this.planMode);
+      } catch (e) {}
     }
 
     loadProfile() {
@@ -2736,12 +3047,13 @@
 
     getDoneMap(storageKey) {
       const today = this.getTodayKey();
+      const activeKey = this.getActiveKey();
       try {
         const raw = localStorage.getItem(storageKey);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         if (!parsed || parsed.date !== today) return {};
-        return (parsed.profiles && parsed.profiles[this.profile]) || {};
+        return (parsed.profiles && parsed.profiles[activeKey]) || {};
       } catch (e) {
         return {};
       }
@@ -2749,7 +3061,8 @@
 
     toggleDoneItem(storageKey, itemId) {
       const today = this.getTodayKey();
-      let payload = { date: today, profiles: { cristian: {}, esposa: {} } };
+      const activeKey = this.getActiveKey();
+      let payload = { date: today, profiles: { cristian: {}, esposa: {}, general: {}, deporte: {} } };
       try {
         const raw = localStorage.getItem(storageKey);
         if (raw) {
@@ -2758,21 +3071,28 @@
             payload = parsed;
             if (!payload.profiles.cristian) payload.profiles.cristian = {};
             if (!payload.profiles.esposa) payload.profiles.esposa = {};
+            if (!payload.profiles.general) payload.profiles.general = {};
+            if (!payload.profiles.deporte) payload.profiles.deporte = {};
           }
         }
       } catch (e) {}
 
-      const current = !!payload.profiles[this.profile][itemId];
-      payload.profiles[this.profile][itemId] = !current;
+      if (!payload.profiles[activeKey]) payload.profiles[activeKey] = {};
+      const current = !!payload.profiles[activeKey][itemId];
+      payload.profiles[activeKey][itemId] = !current;
       try {
         localStorage.setItem(storageKey, JSON.stringify(payload));
       } catch (e) {}
       return !current;
     }
 
+    getWeightStorageKey() {
+      return this.getActiveKey() === 'cristian' ? MP_STORAGE.WEIGHT_LOG : MP_STORAGE.WEIGHT_LOG_PUBLIC;
+    }
+
     getWeightLog() {
       try {
-        const raw = localStorage.getItem(MP_STORAGE.WEIGHT_LOG);
+        const raw = localStorage.getItem(this.getWeightStorageKey());
         const list = raw ? JSON.parse(raw) : [];
         return Array.isArray(list) ? list : [];
       } catch (e) {
@@ -2794,7 +3114,7 @@
       });
       if (list.length > 52) list.length = 52;
       try {
-        localStorage.setItem(MP_STORAGE.WEIGHT_LOG, JSON.stringify(list));
+        localStorage.setItem(this.getWeightStorageKey(), JSON.stringify(list));
       } catch (e) {}
       return true;
     }
@@ -2802,7 +3122,7 @@
     deleteWeightEntry(entryId) {
       const list = this.getWeightLog().filter(item => item.id !== entryId);
       try {
-        localStorage.setItem(MP_STORAGE.WEIGHT_LOG, JSON.stringify(list));
+        localStorage.setItem(this.getWeightStorageKey(), JSON.stringify(list));
       } catch (e) {}
     }
 
@@ -2835,11 +3155,13 @@
           return { ...j, mealType: 'cena', isJuice: true };
         }
       }
-      // Buscar en comidas de ambos perfiles
-      for (const prof of ['cristian', 'esposa']) {
+      // Buscar en comidas de todos los perfiles
+      for (const prof of ['cristian', 'esposa', 'deporte']) {
         const bank = MEALS_BANK[prof];
+        if (!bank) continue;
         for (const mealType of ['desayuno', 'almuerzo', 'cena']) {
           const daysObj = bank[mealType];
+          if (!daysObj) continue;
           for (const dKey of Object.keys(daysObj)) {
             const found = daysObj[dKey].find(item => item.id === recipeId);
             if (found) return { ...found, mealType };
@@ -3012,6 +3334,17 @@
         }
       };
 
+      this._boundChange = (e) => {
+        if (e.target && e.target.id === 'mp-plan-mode-select') {
+          const nextMode = e.target.value;
+          if (nextMode && nextMode !== this.planMode) {
+            if (window.soundEngine) window.soundEngine.playTap();
+            this.savePlanMode(nextMode);
+            this.render();
+          }
+        }
+      };
+
       this._boundSubmit = (e) => {
         if (e.target && e.target.id === 'mp-weight-form') {
           e.preventDefault();
@@ -3032,6 +3365,7 @@
 
       root.addEventListener('click', this._boundClick);
       root.addEventListener('input', this._boundInput);
+      root.addEventListener('change', this._boundChange);
       root.addEventListener('submit', this._boundSubmit);
     }
 
@@ -3044,7 +3378,8 @@
 
       const html = `
         <div class="mp-root">
-          ${this.renderProfileSelectorHtml()}
+          ${this.renderPlanModeSelectorHtml()}
+          ${this.planMode === 'familia' ? this.renderProfileSelectorHtml() : ''}
           ${this.renderProfileBannerHtml()}
           ${this.renderInternalNavHtml()}
           ${this.renderActiveViewHtml()}
@@ -3052,6 +3387,26 @@
       `;
 
       root.innerHTML = html;
+    }
+
+    renderPlanModeSelectorHtml() {
+      const currentMeta = PLAN_MODES.find(m => m.id === this.planMode) || PLAN_MODES[0];
+      return `
+        <div class="mp-mode-card">
+          <div class="mp-mode-head">
+            <label for="mp-plan-mode-select" class="mp-mode-label">🎯 Perfil del Plan 3x1</label>
+            <span class="mp-mode-badge">${this.escapeHtml(currentMeta.badge)}</span>
+          </div>
+          <select id="mp-plan-mode-select" class="mp-mode-select" aria-label="Seleccionar perfil del Plan 3x1">
+            ${PLAN_MODES.map(m => `
+              <option value="${this.escapeHtml(m.id)}" ${m.id === this.planMode ? 'selected' : ''}>
+                ${this.escapeHtml(m.label)}
+              </option>
+            `).join('')}
+          </select>
+          <p class="mp-mode-desc">${this.escapeHtml(currentMeta.desc)}</p>
+        </div>
+      `;
     }
 
     renderProfileSelectorHtml() {
@@ -3071,11 +3426,85 @@
     }
 
     renderProfileBannerHtml() {
+      const activeKey = this.getActiveKey();
       const todayWater = window.storageManager ? window.storageManager.getTodayData() : { totalMl: 0, goalMl: 3500 };
       const currentMl = Number(todayWater.totalMl) || 0;
+      const userGoalMl = Math.max(1500, Number(todayWater.goalMl) || 2500);
       const glassesNow = Math.round((currentMl / 250) * 10) / 10;
 
-      if (this.profile === 'cristian') {
+      if (activeKey === 'general') {
+        const goalGlasses = Math.round((userGoalMl / 250) * 10) / 10;
+        const pct = Math.min(100, Math.round((currentMl / userGoalMl) * 100));
+        return `
+          <div class="mp-banner mp-banner-general">
+            <div class="mp-banner-head">
+              <span class="mp-banner-title">⚖️ Metabolismo 3x1 General — Bajar de Peso</span>
+              <span class="mp-banner-tag">Frank Suárez 3x1</span>
+            </div>
+
+            <div class="mp-water-meter">
+              <div class="mp-water-meter-row">
+                <span>💧 Agua Pura Hoy: ${this.escapeHtml(glassesNow)} / ${this.escapeHtml(goalGlasses)} vasos</span>
+                <span>${this.escapeHtml(currentMl.toLocaleString('es-AR'))} / ${this.escapeHtml(userGoalMl.toLocaleString('es-AR'))} ml (${pct}%)</span>
+              </div>
+              <div class="mp-progress-track">
+                <div class="mp-progress-fill" style="width: ${pct}%"></div>
+              </div>
+            </div>
+
+            <div class="mp-rules-grid">
+              <div class="mp-rule-chip"><strong>💧 Agua Según tu Peso</strong>Fórmula 1 vaso (250 ml) cada 7 kg de peso corporal.</div>
+              <div class="mp-rule-chip"><strong>🍽️ Plato 3x1 Sin Meriendas</strong>¾ Alimentos Tipo A y máximo ¼ Tipo E por comida.</div>
+              <div class="mp-rule-chip"><strong>🥬 Vegetales + Jugos Verdes</strong>Calman el sistema nervioso y aportan potasio/magnesio.</div>
+              <div class="mp-rule-chip"><strong>🚶 Caminata + Cena Temprana</strong>30–45 min diarios y cena 2–3 hs antes de dormir.</div>
+            </div>
+
+            <details class="mp-detox-accordion">
+              <summary class="mp-detox-summary">
+                <span>🔥 Paso 0: Detox Natural de 48 hs (Opcional al iniciar)</span>
+                <span>▾</span>
+              </summary>
+              <div class="mp-detox-body">
+                <p><strong>¿Por qué hacerlo?</strong> En <em>Metabolismo Ultra Poderoso</em>, Frank Suárez propone 48 horas limpias antes de empezar el 3x1 para cortar la adicción al pan, azúcar y harinas y estabilizar rápido la insulina.</p>
+                <p><strong>¿Qué comés esos 2 días?</strong> ÚNICAMENTE <strong>Alimentos Tipo A</strong>: pollo, pescado, huevos, quesos magros, vegetales verdes, ensaladas con aceite de oliva, Jugos Verdes y tu meta diaria de agua pura.</p>
+                <p><strong>¿Qué evitás por 48 hs?</strong> 0% pan, arroz, papa, fideos, frutas dulces, azúcar, facturas ni gaseosas. Al día 3 arrancás el 3x1 sin ansiedad.</p>
+              </div>
+            </details>
+          </div>
+        `;
+      }
+
+      if (activeKey === 'deporte') {
+        const goalGlasses = Math.round((userGoalMl / 250) * 10) / 10;
+        const pct = Math.min(100, Math.round((currentMl / userGoalMl) * 100));
+        return `
+          <div class="mp-banner mp-banner-deporte">
+            <div class="mp-banner-head">
+              <span class="mp-banner-title">⚡ Plan 3x1 — Energía y Deporte</span>
+              <span class="mp-banner-tag">Rendimiento</span>
+            </div>
+
+            <div class="mp-water-meter">
+              <div class="mp-water-meter-row">
+                <span>💧 Hidratación Hoy: ${this.escapeHtml(glassesNow)} / ${this.escapeHtml(goalGlasses)} vasos</span>
+                <span>${this.escapeHtml(currentMl.toLocaleString('es-AR'))} / ${this.escapeHtml(userGoalMl.toLocaleString('es-AR'))} ml (${pct}%)</span>
+              </div>
+              <div class="mp-progress-track">
+                <div class="mp-progress-fill" style="width: ${pct}%"></div>
+              </div>
+            </div>
+
+            <div class="mp-rules-grid">
+              <div class="mp-rule-chip"><strong>💧 Agua + Electrolitos</strong>Sumá 500 ml extra por cada hora de entrenamiento.</div>
+              <div class="mp-rule-chip"><strong>🍗 Proteína Prioritaria</strong>Presente en desayuno, almuerzo, post-entreno y cena.</div>
+              <div class="mp-rule-chip"><strong>⚡ Tipo E Estratégico</strong>Batata, arroz integral, quinoa o fruta cerca del entreno.</div>
+              <div class="mp-rule-chip"><strong>😴 Recuperación Total</strong>Jugo verde (magnesio/potasio) y 7–8 hs de sueño.</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (activeKey === 'cristian') {
         const pct = Math.min(100, Math.round((currentMl / 3500) * 100));
         return `
           <div class="mp-banner mp-banner-cristian">
@@ -3167,7 +3596,8 @@
     // VISTA 1: HORARIOS HOY (AGENDA VIVA HORA POR HORA)
     // =========================================================================
     renderScheduleTodayHtml() {
-      const slots = SCHEDULES[this.profile] || SCHEDULES.cristian;
+      const activeKey = this.getActiveKey();
+      const slots = SCHEDULES[activeKey] || SCHEDULES.cristian;
       const doneMap = this.getDoneMap(MP_STORAGE.TIMELINE_DONE);
       const now = new Date();
       const nowDecimal = now.getHours() + now.getMinutes() / 60;
@@ -3179,10 +3609,10 @@
       let statusMsg = '';
       if (currentSlot) {
         statusMsg = `Ahora toca: ${currentSlot.emoji} ${currentSlot.title}`;
-      } else if (nowDecimal < 7.5) {
+      } else if (nowDecimal < 7.0) {
         statusMsg = 'Aún es temprano 🌅. Apenas te despiertes empezá con agua pura.';
       } else {
-        statusMsg = 'Horario de descanso nocturno 😴. Dormir bien repara el metabolismo y el hígado.';
+        statusMsg = 'Horario de descanso nocturno 😴. Dormir bien repara el metabolismo y la energía.';
       }
 
       const cardsHtml = slots.map(slot => {
@@ -3191,7 +3621,8 @@
 
         let previewHtml = '';
         if (slot.mealSection && slot.mealSection !== 'colaciones') {
-          const dayMeals = (MEALS_BANK[this.profile][slot.mealSection] && MEALS_BANK[this.profile][slot.mealSection][todayDayKey]) || [];
+          const bank = MEALS_BANK[activeKey] || MEALS_BANK.cristian;
+          const dayMeals = (bank[slot.mealSection] && bank[slot.mealSection][todayDayKey]) || [];
           const firstMeal = dayMeals[0];
           const juice = slot.juiceKey ? GREEN_JUICES_WEEK[todayDayKey][slot.juiceKey] : null;
           if (firstMeal || juice) {
@@ -3204,10 +3635,13 @@
           }
         } else if (slot.mealSection === 'colaciones') {
           const juice = slot.juiceKey ? GREEN_JUICES_WEEK[todayDayKey][slot.juiceKey] : null;
+          const snackHint = activeKey === 'deporte'
+            ? 'Yogur proteico con media banana, rollitos de pollo + manzana verde o batido recuperador.'
+            : 'Manzana verde con almendras o yogur pasteurizado con frutillas.';
           previewHtml = `
             <div class="mp-meal-preview">
               ${juice ? `<div><strong>🥬 Jugo Verde sugerido:</strong> ${this.escapeHtml(juice.title.replace(/^Jugo Verde #[12]:\s*/, ''))}</div>` : ''}
-              <div style="margin-top:2px;"><strong>🍓 Colación opcional:</strong> Manzana verde con almendras o yogur pasteurizado con frutillas.</div>
+              <div style="margin-top:2px;"><strong>${activeKey === 'deporte' ? '⚡ Post-entreno opcional:' : '🍓 Colación opcional:'}</strong> ${this.escapeHtml(snackHint)}</div>
             </div>
           `;
         }
@@ -3255,9 +3689,10 @@
     // VISTA 2: MENÚ 7 DÍAS (ACORDEONES DESPLEGABLES CON RECETAS)
     // =========================================================================
     renderMenu7DaysHtml() {
+      const activeKey = this.getActiveKey();
       const todayKey = this.getTodayDayKey();
       const dayObj = DAY_META.find(d => d.key === this.selectedDay) || DAY_META[0];
-      const bank = MEALS_BANK[this.profile];
+      const bank = MEALS_BANK[activeKey] || MEALS_BANK.cristian;
       const juices = GREEN_JUICES_WEEK[this.selectedDay];
 
       const daysBar = `
@@ -3274,13 +3709,33 @@
       const juice1Option = {
         ...juices.j1,
         id: `juice_${this.selectedDay}_j1`,
-        tip: this.profile === 'cristian' ? juices.j1.tipCristian : juices.j1.tipEsposa
+        tip: activeKey === 'esposa'
+          ? juices.j1.tipEsposa
+          : (activeKey === 'deporte'
+              ? 'Aporta potasio, magnesio y clorofila de rápida absorción para prevenir fatiga y calambres musculares.'
+              : juices.j1.tipCristian)
       };
       const juice2Option = {
         ...juices.j2,
         id: `juice_${this.selectedDay}_j2`,
-        tip: this.profile === 'cristian' ? juices.j2.tipCristian : juices.j2.tipEsposa
+        tip: activeKey === 'esposa'
+          ? juices.j2.tipEsposa
+          : (activeKey === 'deporte'
+              ? 'Ideal después de entrenar o con la cena para reponer minerales alcalinos y mejorar la recuperación nocturna.'
+              : juices.j2.tipCristian)
       };
+
+      const lunchSub = activeKey === 'deporte'
+        ? '2 opciones 3x1 con proteína magra y energía limpia para entrenar'
+        : (activeKey === 'general'
+            ? '2 opciones 3x1 equilibradas (¾ Tipo A + máx. ¼ Tipo E)'
+            : '2 opciones adaptadas a Sistema Excitado (¾ Tipo A + ¼ Tipo E)');
+
+      const dinnerSub = activeKey === 'esposa'
+        ? '2–3 hs antes de dormir · 100% bien cocida y anti-acidez'
+        : (activeKey === 'deporte'
+            ? 'Cena proteica y liviana para reparar fibras musculares al dormir'
+            : '2–3 hs antes de dormir · proteína liviana, 0 frituras, 0 harinas');
 
       const sections = [
         {
@@ -3301,7 +3756,7 @@
           key: 'almuerzo',
           emoji: '☀️',
           title: `Almuerzo 3x1 — ${dayObj.name}`,
-          sub: '2 opciones adaptadas a Sistema Excitado (¾ Tipo A + ¼ Tipo E)',
+          sub: lunchSub,
           options: bank.almuerzo[this.selectedDay] || []
         },
         {
@@ -3315,19 +3770,21 @@
           key: 'cena',
           emoji: '🌙',
           title: `Cena Liviana — ${dayObj.name}`,
-          sub: this.profile === 'cristian'
-            ? '2–3 hs antes de dormir · 0 carne roja, 0 frituras, 0 harinas'
-            : '2–3 hs antes de dormir · 100% bien cocida y anti-acidez',
+          sub: dinnerSub,
           options: bank.cena[this.selectedDay] || []
         }
       ];
 
-      if (this.profile === 'esposa' && Array.isArray(bank.colaciones)) {
+      if ((activeKey === 'esposa' || activeKey === 'deporte') && Array.isArray(bank.colaciones)) {
         sections.push({
           key: 'colaciones',
-          emoji: '🍓',
-          title: 'Colaciones Seguras Opcionales (Embarazo)',
-          sub: '4 ideas suaves si sentís hambre o náuseas entre comidas',
+          emoji: activeKey === 'deporte' ? '⚡' : '🍓',
+          title: activeKey === 'deporte'
+            ? 'Colaciones Pre / Post-Entreno (Energía y Deporte)'
+            : 'Colaciones Seguras Opcionales (Embarazo)',
+          sub: activeKey === 'deporte'
+            ? '4 opciones rápidas para rendir mejor y recuperar músculo'
+            : '4 ideas suaves si sentís hambre o náuseas entre comidas',
           options: bank.colaciones
         });
       }
@@ -3436,12 +3893,35 @@
       `;
     }
 
+    getTrafficInfoForProfile(item, activeKey) {
+      if (activeKey === 'esposa') return item.esposa || item.cristian;
+      if (activeKey === 'deporte') {
+        const normName = this.normalizeText(item.name);
+        if (normName.includes('banana')) {
+          return {
+            status: 'amber',
+            badge: '⚡ Tipo E Post-Entreno',
+            note: 'En días de entrenamiento intenso, 1/2 a 1 banana después de entrenar repone potasio y glucógeno muscular.'
+          };
+        }
+        if (normName.includes('avena') || normName.includes('batata') || normName.includes('arroz integral') || normName.includes('papa')) {
+          return {
+            status: 'green',
+            badge: '⚡ Energía Limpia (1/4 Plato)',
+            note: 'Excelente carbohidrato complejo para cargar energía antes o después de entrenar respetando tu proporción 3x1.'
+          };
+        }
+      }
+      return item.cristian || item.esposa;
+    }
+
     renderTrafficCardsHtml() {
+      const activeKey = this.getActiveKey();
       const q = this.normalizeText(this.trafficQuery);
       const filtered = TRAFFIC_FOODS.filter(item => {
         if (this.trafficCategory !== 'all' && item.cat !== this.trafficCategory) return false;
         if (!q) return true;
-        const profInfo = item[this.profile] || item.cristian;
+        const profInfo = this.getTrafficInfoForProfile(item, activeKey);
         const haystack = this.normalizeText(`${item.name} ${profInfo.badge} ${profInfo.note}`);
         return haystack.includes(q);
       });
@@ -3456,7 +3936,7 @@
       }
 
       return filtered.map(item => {
-        const info = item[this.profile] || item.cristian;
+        const info = this.getTrafficInfoForProfile(item, activeKey);
         const status = ['green', 'amber', 'red'].includes(info.status) ? info.status : 'amber';
         return `
           <div class="mp-traffic-card status-${status}">
@@ -3471,10 +3951,11 @@
     }
 
     // =========================================================================
-    // VISTA 4: MI PROGRESO (CHECKLIST DIARIO + CONTROL DE PESO CRISTIAN)
+    // VISTA 4: MI PROGRESO (CHECKLIST DIARIO + CONTROL DE PESO)
     // =========================================================================
     renderProgressHtml() {
-      const items = CHECKLIST_ITEMS[this.profile] || CHECKLIST_ITEMS.cristian;
+      const activeKey = this.getActiveKey();
+      const items = CHECKLIST_ITEMS[activeKey] || CHECKLIST_ITEMS.cristian;
       const doneMap = this.getDoneMap(MP_STORAGE.CHECKLIST_DONE);
       const completedCount = items.filter(i => !!doneMap[i.id]).length;
       const pct = Math.round((completedCount / items.length) * 100);
@@ -3492,7 +3973,7 @@
             ${items.map(item => {
               const checked = !!doneMap[item.id];
               return `
-                <button type="button" data-mp-action="toggle-checklist" data-mp-check-id="${item.id}" class="mp-checklist-item ${checked ? 'checked' : ''}">
+                <button type="button" data-mp-action="toggle-checklist" data-mp-check-id="${this.escapeHtml(item.id)}" class="mp-checklist-item ${checked ? 'checked' : ''}">
                   <span class="mp-check-box">${checked ? '✓' : ''}</span>
                   <span>${this.escapeHtml(item.label)}</span>
                 </button>
@@ -3503,7 +3984,7 @@
         </div>
       `;
 
-      if (this.profile !== 'cristian') {
+      if (activeKey === 'esposa') {
         return `
           ${checklistHtml}
           <div class="mp-weight-card">
@@ -3516,23 +3997,37 @@
       }
 
       const weights = this.getWeightLog();
-      const refInitial = 100.0;
+      const isCristianPersonal = activeKey === 'cristian';
+      const userProfileWeight = (window.storageManager && typeof window.storageManager.getProfile === 'function')
+        ? Number((window.storageManager.getProfile() || {}).weight)
+        : NaN;
+      const fallbackStartKg = Number.isFinite(userProfileWeight) && userProfileWeight >= 35
+        ? userProfileWeight
+        : (weights.length > 0 ? Number(weights[weights.length - 1].kg) : 75.0);
+      const refInitial = isCristianPersonal ? 100.0 : fallbackStartKg;
       const latestKg = weights.length > 0 ? Number(weights[0].kg) : refInitial;
       const diff = Math.round((latestKg - refInitial) * 10) / 10;
       const diffText = diff === 0 ? '0,0 kg' : (diff < 0 ? `${diff.toFixed(1).replace('.', ',')} kg` : `+${diff.toFixed(1).replace('.', ',')} kg`);
       const diffClass = diff <= 0 ? 'mp-weight-diff-good' : 'mp-weight-diff-up';
+      const weightTitle = isCristianPersonal
+        ? '⚖️ Control de Peso Semanal — Cristian'
+        : (activeKey === 'deporte' ? '⚖️ Control Semanal — Energía y Deporte' : '⚖️ Control de Peso Semanal 3x1');
+      const weightBadge = isCristianPersonal
+        ? 'Meta Hígado Sano'
+        : (activeKey === 'deporte' ? 'Rendimiento' : 'Meta 3x1');
+      const weightPlaceholder = isCristianPersonal ? 'Ej: 98.5 kg' : 'Ej: 74.5 kg';
 
       return `
         ${checklistHtml}
         <div class="mp-weight-card">
           <div class="mp-banner-head">
-            <span class="mp-banner-title">⚖️ Control de Peso Semanal — Cristian</span>
-            <span class="mp-time-chip">Meta Hígado Sano</span>
+            <span class="mp-banner-title">${this.escapeHtml(weightTitle)}</span>
+            <span class="mp-time-chip">${this.escapeHtml(weightBadge)}</span>
           </div>
           <div class="mp-weight-stats">
             <div class="mp-weight-stat-box">
               <span class="mp-weight-stat-label">Inicio Ref.</span>
-              <span class="mp-weight-stat-val">100,0 kg</span>
+              <span class="mp-weight-stat-val">${refInitial.toFixed(1).replace('.', ',')} kg</span>
             </div>
             <div class="mp-weight-stat-box">
               <span class="mp-weight-stat-label">Actual</span>
@@ -3552,7 +4047,7 @@
               min="40"
               max="220"
               required
-              placeholder="Ej: 98.5 kg"
+              placeholder="${this.escapeHtml(weightPlaceholder)}"
               class="mp-search-input"
               style="flex:1;"
             >

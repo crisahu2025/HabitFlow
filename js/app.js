@@ -28,6 +28,9 @@ class HabitFlowApp {
     if (window.mealPlanManager && typeof window.mealPlanManager.init === 'function') {
       window.mealPlanManager.init();
     }
+    if (window.budgetPlannerManager && typeof window.budgetPlannerManager.init === 'function') {
+      window.budgetPlannerManager.init();
+    }
     if (window.tipsManager && typeof window.tipsManager.init === 'function') {
       window.tipsManager.init();
     }
@@ -113,6 +116,9 @@ class HabitFlowApp {
       }
       if (window.mealPlanManager && typeof window.mealPlanManager.render === 'function') {
         window.mealPlanManager.render();
+      }
+      if (window.budgetPlannerManager && typeof window.budgetPlannerManager.render === 'function') {
+        window.budgetPlannerManager.render();
       }
     } else if (tabId === 'water') {
       this.renderWaterSection();

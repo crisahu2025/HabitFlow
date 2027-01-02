@@ -4,10 +4,14 @@ node_modules/
 # Vercel
 .vercel/
 
-# Android build outputs & gradle cache
+# Android build outputs, gradle cache & signing secrets
 android/.gradle/
 android/app/build/
 android/build/
+android/keystore.properties
+keystore.properties
+*.keystore
+*.jks
 *.apk
 dist.zip
 
@@ -19,3 +23,5 @@ dist.zip
 # Operating System Files
 .DS_Store
 Thumbs.db
+
+.vercel

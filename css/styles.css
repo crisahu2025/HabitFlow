@@ -541,12 +541,72 @@ html.light-theme .diet-recipe-pill:not(.active) {
 }
 
 /* ======================================================== */
-/* MI PLAN 3x1 (CRISTIAN & MI ESPOSA) — ESTILOS MODULARES   */
+/* MI PLAN 3x1 (SELECTOR DE PERFILES + CRISTIAN & ESPOSA)   */
 /* ======================================================== */
 .mp-root {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+/* Selector superior de perfil del Plan 3x1 */
+.mp-mode-card {
+  border-radius: 18px;
+  padding: 12px 13px;
+  background: rgba(15, 26, 54, 0.9);
+  border: 1.5px solid rgba(56, 189, 248, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mp-mode-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mp-mode-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #e0f2fe;
+  letter-spacing: 0.01em;
+}
+
+.mp-mode-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  white-space: nowrap;
+}
+
+.mp-mode-select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid rgba(71, 85, 105, 0.85);
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+}
+
+.mp-mode-select:focus {
+  border-color: #38bdf8;
+}
+
+.mp-mode-desc {
+  font-size: 10.5px;
+  line-height: 1.38;
+  color: #94a3b8;
+  margin: 0;
 }
 
 /* Selector de Perfil Superior */
@@ -633,6 +693,16 @@ html.light-theme .diet-recipe-pill:not(.active) {
   border-color: rgba(244, 114, 182, 0.4);
 }
 
+.mp-banner-general {
+  background: linear-gradient(145deg, rgba(6, 78, 59, 0.65) 0%, rgba(15, 26, 54, 0.92) 58%, rgba(2, 132, 199, 0.35) 100%);
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
+.mp-banner-deporte {
+  background: linear-gradient(145deg, rgba(120, 53, 15, 0.62) 0%, rgba(15, 26, 54, 0.92) 58%, rgba(2, 132, 199, 0.38) 100%);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
 .mp-banner-head {
   display: flex;
   align-items: center;
@@ -666,6 +736,18 @@ html.light-theme .diet-recipe-pill:not(.active) {
   border: 1px solid rgba(244, 114, 182, 0.4);
 }
 
+.mp-banner-general .mp-banner-tag {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+.mp-banner-deporte .mp-banner-tag {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.42);
+}
+
 .mp-rules-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -691,6 +773,14 @@ html.light-theme .diet-recipe-pill:not(.active) {
 
 .mp-banner-esposa .mp-rule-chip strong {
   color: #f9a8d4;
+}
+
+.mp-banner-general .mp-rule-chip strong {
+  color: #34d399;
+}
+
+.mp-banner-deporte .mp-rule-chip strong {
+  color: #fbbf24;
 }
 
 .mp-safety-box {
@@ -1463,6 +1553,32 @@ html.light-theme .mp-profile-btn.active-esposa .mp-profile-sub {
   color: #9d174d !important;
 }
 
+html.light-theme .mp-mode-card {
+  background: #ffffff !important;
+  border-color: #bae6fd !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light-theme .mp-mode-label {
+  color: #0c4a6e !important;
+}
+
+html.light-theme .mp-mode-badge {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: #7dd3fc !important;
+}
+
+html.light-theme .mp-mode-select {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html.light-theme .mp-mode-desc {
+  color: #475569 !important;
+}
+
 html.light-theme .mp-banner-cristian {
   background: linear-gradient(145deg, #f0f9ff 0%, #ffffff 60%, #ecfdf5 100%) !important;
   border-color: #7dd3fc !important;
@@ -1471,6 +1587,16 @@ html.light-theme .mp-banner-cristian {
 html.light-theme .mp-banner-esposa {
   background: linear-gradient(145deg, #fdf2f8 0%, #ffffff 60%, #ecfdf5 100%) !important;
   border-color: #f9a8d4 !important;
+}
+
+html.light-theme .mp-banner-general {
+  background: linear-gradient(145deg, #ecfdf5 0%, #ffffff 60%, #f0f9ff 100%) !important;
+  border-color: #6ee7b7 !important;
+}
+
+html.light-theme .mp-banner-deporte {
+  background: linear-gradient(145deg, #fffbeb 0%, #ffffff 60%, #f0f9ff 100%) !important;
+  border-color: #fcd34d !important;
 }
 
 html.light-theme .mp-banner-title {
@@ -1489,6 +1615,18 @@ html.light-theme .mp-banner-esposa .mp-banner-tag {
   border-color: #f9a8d4 !important;
 }
 
+html.light-theme .mp-banner-general .mp-banner-tag {
+  background: #d1fae5 !important;
+  color: #065f46 !important;
+  border-color: #6ee7b7 !important;
+}
+
+html.light-theme .mp-banner-deporte .mp-banner-tag {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #fcd34d !important;
+}
+
 html.light-theme .mp-rule-chip {
   background: #ffffff !important;
   border-color: #e2e8f0 !important;
@@ -1501,6 +1639,14 @@ html.light-theme .mp-rule-chip strong {
 
 html.light-theme .mp-banner-esposa .mp-rule-chip strong {
   color: #be185d !important;
+}
+
+html.light-theme .mp-banner-general .mp-rule-chip strong {
+  color: #047857 !important;
+}
+
+html.light-theme .mp-banner-deporte .mp-rule-chip strong {
+  color: #b45309 !important;
 }
 
 html.light-theme .mp-safety-box {
@@ -2059,3 +2205,905 @@ html.light-theme #recipe-detail-modal .text-sky-400 {
 
 
 
+
+
+/* ======================================================== */
+/* PLANIFICADOR SEMANAL POR PRESUPUESTO ARS $ (DARK & LIGHT)*/
+/* ======================================================== */
+.bp-nav-highlight-btn {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(2, 132, 199, 0.22));
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #a7f3d0;
+}
+
+.bp-nav-highlight-btn.active {
+  background: linear-gradient(135deg, #059669, #0284c7) !important;
+  border-color: #34d399 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.3);
+}
+
+.bp-nav-pill {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+.bp-nav-highlight-btn.active .bp-nav-pill {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.bp-hero-card {
+  padding: 15px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.32) 0%, rgba(15, 26, 54, 0.94) 55%, rgba(6, 78, 59, 0.34) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.45);
+}
+
+.bp-badge-ars {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.bp-hero-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: #f8fafc;
+  margin-top: 6px;
+  line-height: 1.2;
+}
+
+.bp-hero-sub {
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-top: 3px;
+}
+
+.bp-step-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(71, 85, 105, 0.6);
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bp-step-pill.active {
+  background: linear-gradient(135deg, #0284c7, #0891b2);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.bp-step-pill.done {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+
+.bp-step-num {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.bp-card,
+.bp-summary-card,
+.bp-shop-group,
+.bp-meal-card {
+  padding: 15px;
+  border-radius: 22px;
+  background: rgba(15, 26, 54, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35);
+}
+
+.bp-step-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #38bdf8;
+}
+
+.bp-step-heading {
+  font-size: 15px;
+  font-weight: 900;
+  color: #f8fafc;
+  margin-top: 2px;
+}
+
+.bp-step-desc {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.bp-market-card {
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1.5px solid rgba(71, 85, 105, 0.55);
+  transition: all 0.18s ease;
+  cursor: pointer;
+}
+
+.bp-market-card.selected {
+  background: rgba(2, 132, 199, 0.16);
+  border-color: #38bdf8;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.22);
+}
+
+.bp-market-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.bp-market-tip {
+  font-size: 10.5px;
+  color: #94a3b8;
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+.bp-market-card.selected .bp-market-tip {
+  color: #bae6fd;
+}
+
+.bp-check-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(148, 163, 184, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.bp-market-card.selected .bp-check-circle {
+  background: #0284c7;
+  border-color: #38bdf8;
+}
+
+.bp-budget-display {
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.bp-budget-caption {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+.bp-budget-amount {
+  font-size: 28px;
+  font-weight: 900;
+  color: #38bdf8;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+
+.bp-budget-tier {
+  font-size: 11px;
+  font-weight: 800;
+  color: #6ee7b7;
+}
+
+.bp-budget-perday {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.bp-range-slider {
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.bp-diner-btn {
+  padding: 10px 0;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid rgba(71, 85, 105, 0.65);
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.bp-diner-btn.selected {
+  background: linear-gradient(135deg, #0284c7, #0891b2);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+}
+
+.bp-day-ball {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 2px;
+  border-radius: 999px;
+  aspect-ratio: 1 / 1.15;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid rgba(71, 85, 105, 0.65);
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.bp-day-ball.active {
+  background: linear-gradient(135deg, #059669, #0d9488);
+  border-color: #34d399;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.32);
+}
+
+.bp-day-ball-letter {
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.bp-day-ball-sub {
+  font-size: 8.5px;
+  font-weight: 700;
+  margin-top: 2px;
+  opacity: 0.9;
+}
+
+.bp-appliance-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1.5px solid rgba(71, 85, 105, 0.55);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.bp-appliance-card.selected {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: #34d399;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.22);
+}
+
+.bp-appliance-name {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.bp-appliance-hint {
+  font-size: 9.5px;
+  color: #94a3b8;
+  line-height: 1.2;
+}
+
+.bp-btn-primary,
+.bp-btn-secondary,
+.bp-btn-generate,
+.bp-btn-whatsapp {
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s ease;
+  text-align: center;
+}
+
+.bp-btn-primary:active,
+.bp-btn-secondary:active,
+.bp-btn-generate:active,
+.bp-btn-whatsapp:active {
+  transform: scale(0.97);
+}
+
+.bp-btn-primary {
+  background: linear-gradient(135deg, #0284c7, #0891b2);
+  color: #ffffff;
+}
+
+.bp-btn-generate {
+  background: linear-gradient(135deg, #059669, #0284c7);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(5, 150, 105, 0.32);
+}
+
+.bp-btn-secondary {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(71, 85, 105, 0.75);
+  color: #e2e8f0;
+}
+
+.bp-btn-whatsapp {
+  background: linear-gradient(135deg, #16a34a, #059669);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+}
+
+.bp-pill-action {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.bp-cost-big {
+  font-size: 22px;
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.bp-cost-budget {
+  font-size: 13px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.bp-budget-bar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(71, 85, 105, 0.5);
+  overflow: hidden;
+}
+
+.bp-budget-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.bp-budget-bar-fill.ok {
+  background: linear-gradient(90deg, #10b981, #38bdf8);
+}
+
+.bp-budget-bar-fill.tight {
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.bp-budget-bar-fill.over {
+  background: linear-gradient(90deg, #ef4444, #f97316);
+}
+
+.bp-budget-status {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bp-budget-status.ok { color: #6ee7b7; }
+.bp-budget-status.tight { color: #fcd34d; }
+.bp-budget-status.over { color: #fda4af; }
+
+.bp-market-banner {
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+}
+
+.bp-edit-chip {
+  padding: 5px 9px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.88);
+  border: 1px solid rgba(71, 85, 105, 0.6);
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.bp-edit-chip-regen {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+}
+
+.bp-view-switcher {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(51, 65, 85, 0.8);
+}
+
+.bp-view-btn {
+  padding: 9px 8px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bp-view-btn.active {
+  background: linear-gradient(135deg, #0284c7, #0891b2);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+}
+
+.bp-cal-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 2px;
+  border-radius: 12px;
+  background: rgba(15, 26, 54, 0.85);
+  border: 1px solid rgba(71, 85, 105, 0.6);
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.bp-cal-day.selected {
+  background: linear-gradient(135deg, #0284c7, #0891b2);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.bp-cal-day.off {
+  opacity: 0.55;
+}
+
+.bp-cal-short {
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.bp-cal-dot {
+  font-size: 8px;
+  margin-top: 2px;
+}
+
+.bp-meal-slot-badge {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.bp-meal-cost {
+  font-size: 11px;
+  font-weight: 800;
+  color: #6ee7b7;
+}
+
+.bp-swap-btn {
+  padding: 4px 9px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  color: #fcd34d;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.bp-meal-emoji {
+  font-size: 24px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(71, 85, 105, 0.6);
+  flex-shrink: 0;
+}
+
+.bp-meal-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.3;
+}
+
+.bp-recipe-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.15);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.bp-meal-actions-bar {
+  border-top: 1px solid rgba(71, 85, 105, 0.45);
+}
+
+.bp-detail-toggle-btn {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7dd3fc;
+  cursor: pointer;
+}
+
+.bp-log-today-btn {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #059669, #0d9488);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.bp-recipe-drawer {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(71, 85, 105, 0.5);
+}
+
+.bp-drawer-list {
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.bp-drawer-sep {
+  border-top: 1px solid rgba(71, 85, 105, 0.45);
+}
+
+.bp-shop-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(71, 85, 105, 0.5);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.bp-shop-row.checked {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+  opacity: 0.78;
+}
+
+.bp-shop-checkbox {
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(148, 163, 184, 0.65);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.bp-shop-row.checked .bp-shop-checkbox {
+  background: #10b981;
+  border-color: #34d399;
+}
+
+.bp-shop-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.bp-shop-row.checked .bp-shop-name {
+  text-decoration: line-through;
+  color: #94a3b8;
+}
+
+.bp-shop-qty {
+  font-size: 11px;
+  font-weight: 800;
+  color: #7dd3fc;
+  flex-shrink: 0;
+}
+
+.bp-label-text { color: #f8fafc; }
+.bp-muted-text { color: #94a3b8; }
+.bp-accent-text { color: #38bdf8; }
+.bp-emerald-text { color: #34d399; }
+
+/* ======================================================== */
+/* MODO SOLEADO (LIGHT THEME) PARA PLANIFICADOR PRESUPUESTO */
+/* ======================================================== */
+html.light-theme .bp-nav-highlight-btn {
+  background: linear-gradient(135deg, #ecfdf5, #e0f2fe) !important;
+  border-color: #6ee7b7 !important;
+  color: #065f46 !important;
+}
+
+html.light-theme .bp-nav-highlight-btn.active {
+  background: linear-gradient(135deg, #059669, #0284c7) !important;
+  border-color: #059669 !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .bp-nav-pill {
+  background: #d1fae5 !important;
+  color: #065f46 !important;
+  border-color: #6ee7b7 !important;
+}
+
+html.light-theme .bp-nav-highlight-btn.active .bp-nav-pill {
+  background: rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+html.light-theme .bp-hero-card {
+  background: linear-gradient(135deg, #e0f2fe 0%, #ffffff 55%, #ecfdf5 100%) !important;
+  border-color: #bae6fd !important;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06) !important;
+}
+
+html.light-theme .bp-badge-ars {
+  background: #d1fae5 !important;
+  color: #065f46 !important;
+  border-color: #6ee7b7 !important;
+}
+
+html.light-theme .bp-hero-title,
+html.light-theme .bp-step-heading,
+html.light-theme .bp-market-name,
+html.light-theme .bp-appliance-name,
+html.light-theme .bp-cost-big,
+html.light-theme .bp-meal-title,
+html.light-theme .bp-shop-name,
+html.light-theme .bp-label-text {
+  color: #0f172a !important;
+}
+
+html.light-theme .bp-hero-sub,
+html.light-theme .bp-step-desc,
+html.light-theme .bp-market-tip,
+html.light-theme .bp-appliance-hint,
+html.light-theme .bp-cost-budget,
+html.light-theme .bp-budget-caption,
+html.light-theme .bp-budget-perday,
+html.light-theme .bp-muted-text,
+html.light-theme .bp-drawer-list {
+  color: #475569 !important;
+}
+
+html.light-theme .bp-step-kicker,
+html.light-theme .bp-accent-text,
+html.light-theme .bp-budget-amount,
+html.light-theme .bp-detail-toggle-btn,
+html.light-theme .bp-shop-qty {
+  color: #0284c7 !important;
+}
+
+html.light-theme .bp-emerald-text,
+html.light-theme .bp-budget-tier,
+html.light-theme .bp-meal-cost {
+  color: #047857 !important;
+}
+
+html.light-theme .bp-step-pill {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+html.light-theme .bp-step-pill.active {
+  background: linear-gradient(135deg, #0284c7, #0891b2) !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .bp-step-pill.done {
+  background: #d1fae5 !important;
+  border-color: #6ee7b7 !important;
+  color: #065f46 !important;
+}
+
+html.light-theme .bp-card,
+html.light-theme .bp-summary-card,
+html.light-theme .bp-shop-group,
+html.light-theme .bp-meal-card {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light-theme .bp-market-card,
+html.light-theme .bp-budget-display,
+html.light-theme .bp-diner-btn,
+html.light-theme .bp-day-ball,
+html.light-theme .bp-appliance-card,
+html.light-theme .bp-market-banner,
+html.light-theme .bp-recipe-drawer,
+html.light-theme .bp-shop-row {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light-theme .bp-diner-btn {
+  color: #334155 !important;
+}
+
+html.light-theme .bp-diner-btn.selected {
+  background: linear-gradient(135deg, #0284c7, #0891b2) !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .bp-day-ball {
+  color: #475569 !important;
+}
+
+html.light-theme .bp-day-ball.active {
+  background: linear-gradient(135deg, #059669, #0d9488) !important;
+  border-color: #059669 !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .bp-market-card.selected {
+  background: #f0f9ff !important;
+  border-color: #0284c7 !important;
+}
+
+html.light-theme .bp-market-card.selected .bp-market-tip {
+  color: #0369a1 !important;
+}
+
+html.light-theme .bp-appliance-card.selected {
+  background: #ecfdf5 !important;
+  border-color: #10b981 !important;
+}
+
+html.light-theme .bp-btn-secondary {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+
+html.light-theme .bp-pill-action {
+  background: #e0f2fe !important;
+  border-color: #7dd3fc !important;
+  color: #0369a1 !important;
+}
+
+html.light-theme .bp-budget-bar-track {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.light-theme .bp-budget-status.ok { color: #047857 !important; }
+html.light-theme .bp-budget-status.tight { color: #b45309 !important; }
+html.light-theme .bp-budget-status.over { color: #be123c !important; }
+
+html.light-theme .bp-edit-chip {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+html.light-theme .bp-edit-chip-regen {
+  background: #d1fae5 !important;
+  border-color: #6ee7b7 !important;
+  color: #065f46 !important;
+}
+
+html.light-theme .bp-view-switcher {
+  background: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light-theme .bp-view-btn {
+  color: #475569 !important;
+}
+
+html.light-theme .bp-view-btn.active {
+  background: linear-gradient(135deg, #0284c7, #0891b2) !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .bp-cal-day {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+html.light-theme .bp-cal-day.selected {
+  background: linear-gradient(135deg, #0284c7, #0891b2) !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+html.light-theme .bp-meal-slot-badge {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: #7dd3fc !important;
+}
+
+html.light-theme .bp-swap-btn {
+  background: #fef3c7 !important;
+  border-color: #fcd34d !important;
+  color: #92400e !important;
+}
+
+html.light-theme .bp-meal-emoji {
+  background: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light-theme .bp-recipe-tag {
+  background: #d1fae5 !important;
+  color: #065f46 !important;
+  border-color: #6ee7b7 !important;
+}
+
+html.light-theme .bp-meal-actions-bar,
+html.light-theme .bp-drawer-sep {
+  border-top-color: #e2e8f0 !important;
+}
+
+html.light-theme .bp-shop-row.checked {
+  background: #ecfdf5 !important;
+  border-color: #6ee7b7 !important;
+}
+
+html.light-theme .bp-shop-row.checked .bp-shop-name {
+  color: #64748b !important;
+}
